@@ -140,14 +140,35 @@
         <li><strong>Contacts:</strong> Checked locally on-device to exclude saved personal contacts from automated replies, except repeat clients you explicitly select. Contact lists are never uploaded.</li>
         <li><strong>Notification Reply Access:</strong> Used exclusively to continue active missed-call SMS/RCS booking threads in your default messaging app. Personal texts and notifications from other apps are ignored.</li>
         <li><strong>Calendar Access (Optional):</strong> Used only if you enable external calendar mirroring or conflict checking, reading only anonymous busy start/end timestamps while keeping existing event titles and private details on-device.</li>
-        <li><strong>AI Reply Generation:</strong> During an active booking conversation, incoming customer SMS messages and your business profile rules are transmitted securely over HTTPS to the Google Gemini API solely to generate receptionist replies.</li>
-        <li><strong>Local Storage &amp; Deletion:</strong> Message transcripts, captured lead summaries, opt-out records, and scheduled appointments are stored locally on your device until you delete them inside the app or uninstall Ping Back.</li>
+        <li><strong>AI Reply Generation:</strong> During an active booking conversation, incoming customer SMS messages and your configured business rules are transmitted securely over HTTPS to the Google Gemini API solely to generate receptionist replies.</li>
         <li><strong>No Sale or Advertising Use:</strong> Your call logs, contacts, transcripts, and customer information are never sold, rented, or shared with third parties for advertising or marketing.</li>
       </ul>
     </section>
 
     <section>
-      <h2>4. AI &amp; Emergency Disclaimer</h2>
+      <h2>4. Background Operation &amp; Battery Usage</h2>
+      <p>
+        While Ping Back is set to <strong>Active</strong> (or temporarily <strong>Snoozed</strong>), it runs a lightweight foreground call-monitoring service so unanswered business calls can be detected immediately even when your screen is locked. When switched to <strong>Off</strong> or during scheduled <strong>Off Hours</strong>, this background service stops automatically.
+      </p>
+      <p>
+        For reliable delivery, Ping Back recommends exempting the app from Android battery restrictions. Keeping background execution unrestricted may result in a modest increase in standby battery usage while Active.
+      </p>
+    </section>
+
+    <section>
+      <h2>5. Data Retention &amp; Deletion Controls</h2>
+      <p>
+        All message transcripts, captured lead summaries, opt-out records, and scheduled appointments are stored locally on your device. You stay in full control of your data and may:
+      </p>
+      <ul>
+        <li>Delete individual lead transcripts or remove appointments from the built-in Calendar at any time inside the app.</li>
+        <li>Revoke Call Log, SMS, Contacts, Calendar, or Notification Listener permissions at any time in Android System Settings.</li>
+        <li>Uninstall Ping Back to permanently erase all locally stored app databases and settings.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>6. AI &amp; Emergency Disclaimer</h2>
       <p>
         Ping Back's AI receptionist schedules appointments only within your configured working hours, service area, and approved services, and will not issue unapproved price quotes or DIY repair instructions.
       </p>
@@ -157,24 +178,27 @@
     </section>
 
     <section>
-      <h2>5. Business Owner Compliance</h2>
+      <h2>7. Business Owner Compliance &amp; Eligibility</h2>
       <p>
-        By activating Ping Back, you agree to these terms and acknowledge that you are solely responsible for ensuring that your custom initial greeting, approved Q&amp;A responses, and selected repeat clients comply with applicable telecommunications laws (including the U.S. TCPA and Canada's CASL) and your mobile carrier's acceptable-use policies.
+        Ping Back is intended for use by business operators and professionals aged 18 and older and is not directed at children. By activating Ping Back, you agree to these terms and acknowledge that you are solely responsible for ensuring that your custom initial greeting, approved Q&amp;A responses, and selected repeat clients comply with applicable telecommunications laws (including the U.S. TCPA and Canada's CASL) and your mobile carrier's acceptable-use policies.
       </p>
     </section>
 
     <section>
-      <h2>6. Service Availability &amp; Limitation of Liability</h2>
+      <h2>8. Service Availability &amp; Limitation of Liability</h2>
       <p>
-        Automated missed-call detection and SMS delivery depend on mobile carrier networks, SIM signal strength, messaging app notifications, and Android battery optimization settings. Ping Back is provided &ldquo;as is&rdquo; without warranties of any kind, and we are not liable for missed calls, carrier charges, service interruptions, or AI-generated response errors.
+        Automated missed-call detection and SMS delivery depend on mobile carrier networks, SIM signal strength, messaging app notifications, and Android battery settings. Ping Back is provided &ldquo;as is&rdquo; without warranties of any kind, and we are not liable for missed calls, carrier charges, service interruptions, or AI-generated response errors.
+      </p>
+      <p>
+        These terms are governed by the laws of the Province of Ontario and the federal laws of Canada applicable therein.
       </p>
     </section>
 
     <section>
-      <h2>7. Contact Us</h2>
+      <h2>9. Contact Us</h2>
       <p>
-        For privacy questions, support, or compliance inquiries, contact us at
-        <a href="mailto:support@yourdomain.com">newgenmobile@gmx.com</a>.
+        For privacy questions, data inquiries, or support, contact us at
+        <a href="mailto:newgenmobile@gmx.com">newgenmobile@gmx.com</a>.
       </p>
     </section>
 
