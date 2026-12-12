@@ -91,7 +91,7 @@
       margin-bottom: 0;
     }
 
-    ul {
+    ul, ol {
       margin: 0;
       padding-left: 20px;
       color: var(--muted);
@@ -229,9 +229,19 @@
     </div>
 
     <section class="card">
-      <h2>How to Request Account &amp; Cloud Data Deletion</h2>
+      <h2>Option 1: Delete Instantly in the Ping Back App</h2>
+      <p>If you still have Ping Back installed on your Android device, you can delete your cloud account and backup immediately:</p>
+      <ol>
+        <li>Open <strong>Ping Back</strong> and go to the <strong>Setup</strong> tab &rarr; <strong>Business</strong>.</li>
+        <li>Scroll to the <strong>Cloud Backup</strong> card and tap <strong>Delete account &amp; data</strong>.</li>
+        <li>Confirm by tapping <strong>Delete permanently</strong>.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Option 2: Request Deletion via Web / Email (No App Required)</h2>
       <p>
-        You do not need the Ping Back app installed to submit a deletion request. Complete the form below to generate a verified deletion request email, or email us directly at
+        If you uninstalled Ping Back or prefer to submit a manual request, complete the form below to generate a verified deletion request email, or email us directly at
         <strong id="support-email-display">newgenmobile@gmx.com</strong> from the Google account email you used to sign in to Cloud Backup.
       </p>
 
@@ -274,7 +284,7 @@
 
     <section class="card">
       <h2>What Data Is Deleted</h2>
-      <p>Once we verify ownership of your Google Sign-In email, we permanently delete the following within <strong>7 business days</strong> (and no later than <strong>30 days</strong>):</p>
+      <p>In-app deletions happen immediately. For email requests, once we verify ownership of your Google Sign-In email, we permanently delete the following within <strong>7 business days</strong> (and no later than <strong>30 days</strong>):</p>
       <ul>
         <li><strong>Authentication Record:</strong> Your Firebase Authentication user profile (User ID, Google email address, and display name).</li>
         <li><strong>Cloud Firestore Backup (<code>users/{uid}/backups/latest</code>):</strong> Your saved business profile, custom greeting, approved services, FAQs, service area postal/ZIP codes, backed-up opt-out list, and backed-up calendar appointments.</li>
@@ -286,7 +296,7 @@
       <ul>
         <li><strong>On-Device Data (Not Stored on Our Servers):</strong> Missed-call logs, SMS conversation transcripts, and lead inbox entries are stored strictly locally on your Android device. Uninstalling Ping Back or clearing app storage in Android Settings removes them immediately.</li>
         <li><strong>Subscription &amp; Tax Records:</strong> Purchase history and billing records are managed by Google Play and retained as required for tax, accounting, and legal compliance.</li>
-        <li><strong>Security &amp; Diagnostics Logs:</strong> Anonymized, one-way hashed device quota counters (used to enforce free starter call and sandbox limits) and Firebase Crashlytics diagnostic logs are retained automatically for up to <strong>90 days</strong> for fraud/abuse prevention and app stability before expiring.</li>
+        <li><strong>Security &amp; Diagnostics Logs:</strong> Anonymized, one-way hashed device quota counters (used to enforce free starter call and sandbox limits) and Firebase Crashlytics diagnostic logs are retained only as long as necessary for fraud/abuse prevention and app stability.</li>
       </ul>
     </section>
 
