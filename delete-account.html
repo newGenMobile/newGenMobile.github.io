@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PingBack – Account &amp; Cloud Data Deletion Request</title>
+  <title>Ping Back – Account &amp; Cloud Data Deletion Request</title>
   <style>
     :root {
       --bg: #0b0f14;
@@ -217,22 +217,22 @@
   <div class="container">
     <header>
       <span class="badge">Google Play Data Safety &amp; Privacy</span>
-      <h1>PingBack – Account &amp; Data Deletion Request</h1>
+      <h1>Ping Back – Account &amp; Data Deletion Request</h1>
       <p class="subtitle">
-        Published by <strong>newGen Mobile</strong> for the <strong>PingBack</strong> Android app (<code>com.newgen.pingback</code>).
+        Published by <strong>newGen Mobile</strong> for the <strong>Ping Back</strong> Android app (<code>com.newgen.pingback</code>).
       </p>
     </header>
 
     <div class="notice">
-      <strong>Active Subscriptions:</strong> Deleting your PingBack cloud account removes your cloud backup and sign-in record, but does <strong>not</strong> automatically cancel an active Google Play subscription. To avoid future charges, cancel your subscription in
+      <strong>Active Subscriptions:</strong> Deleting your Ping Back cloud account removes your cloud backup and sign-in record, but does <strong>not</strong> automatically cancel an active Google Play subscription. To avoid future charges, cancel your subscription in
       <a href="https://play.google.com/store/account/subscriptions" target="_blank" rel="noopener noreferrer">Google Play Subscriptions</a>.
     </div>
 
     <section class="card">
-      <h2>Option 1: Delete Instantly in the PingBack App</h2>
-      <p>If you still have PingBack installed on your Android device, you can delete your cloud account and backup immediately:</p>
+      <h2>Option 1: Delete Instantly in the Ping Back App</h2>
+      <p>If you still have Ping Back installed on your Android device, you can delete your cloud account and backup immediately:</p>
       <ol>
-        <li>Open <strong>PingBack</strong> and go to the <strong>Setup</strong> tab &rarr; <strong>Business</strong>.</li>
+        <li>Open <strong>Ping Back</strong> and go to the <strong>Setup</strong> tab &rarr; <strong>Business</strong>.</li>
         <li>Scroll to the <strong>Cloud Backup</strong> card and tap <strong>Delete account &amp; data</strong>.</li>
         <li>Confirm by tapping <strong>Delete permanently</strong>.</li>
       </ol>
@@ -241,12 +241,12 @@
     <section class="card">
       <h2>Option 2: Request Deletion via Web / Email (No App Required)</h2>
       <p>
-        If you uninstalled PingBack or prefer to submit a manual request, complete the form below to generate a verified deletion request email, or email us directly at
+        If you uninstalled Ping Back or prefer to submit a manual request, complete the form below to generate a verified deletion request email, or email us directly at
         <strong id="support-email-display">newgenmobile@gmx.com</strong> from the Google account email you used to sign in to Cloud Backup.
       </p>
 
       <form id="deletion-form">
-        <label for="account-email">Google Account Email Used in PingBack *</label>
+        <label for="account-email">Google Account Email Used in Ping Back *</label>
         <input
           type="email"
           id="account-email"
@@ -294,7 +294,7 @@
     <section class="card">
       <h2>On-Device Data &amp; Retained Records</h2>
       <ul>
-        <li><strong>On-Device Data (Not Stored on Our Servers):</strong> Missed-call logs, SMS conversation transcripts, and lead inbox entries are stored strictly locally on your Android device. Uninstalling PingBack or clearing app storage in Android Settings removes them immediately.</li>
+        <li><strong>On-Device Data (Not Stored on Our Servers):</strong> Missed-call logs, SMS conversation transcripts, and lead inbox entries are stored strictly locally on your Android device. Uninstalling Ping Back or clearing app storage in Android Settings removes them immediately.</li>
         <li><strong>Subscription &amp; Tax Records:</strong> Purchase history and billing records are managed by Google Play and retained as required for tax, accounting, and legal compliance.</li>
         <li><strong>Security &amp; Diagnostics Logs:</strong> Anonymized, one-way hashed device quota counters (used to enforce free starter call and sandbox limits) and Firebase Crashlytics diagnostic logs are retained only as long as necessary for fraud/abuse prevention and app stability.</li>
       </ul>
@@ -302,7 +302,7 @@
 
     <footer>
       <p>
-        PingBack by <strong>newGen Mobile</strong> &middot; Questions? Contact
+        Ping Back by <strong>newGen Mobile</strong> &middot; Questions? Contact
         <a id="footer-mail-link" href="mailto:newgenmobile@gmx.com">newgenmobile@gmx.com</a>
       </p>
     </footer>
@@ -324,7 +324,7 @@
       return [
         "Hello newGen Mobile Support,",
         "",
-        "Please process the following data deletion request for PingBack (com.newgen.pingback):",
+        "Please process the following data deletion request for Ping Back (com.newgen.pingback):",
         "- Google Account Email: " + email,
         "- Request Type: " + scope,
         notes ? "- Additional Details: " + notes : null,
@@ -336,7 +336,7 @@
     document.getElementById("deletion-form").addEventListener("submit", function (event) {
       event.preventDefault();
       const email = document.getElementById("account-email").value.trim();
-      const subject = encodeURIComponent("PingBack Account & Data Deletion Request - " + email);
+      const subject = encodeURIComponent("Ping Back Account & Data Deletion Request - " + email);
       const body = encodeURIComponent(buildRequestText());
       const statusBox = document.getElementById("status-box");
 
@@ -359,10 +359,10 @@
         statusBox.textContent =
           "Request text copied. Send it to " +
           SUPPORT_EMAIL +
-          " from the Google email address linked to your PingBack account.";
+          " from the Google email address linked to your Ping Back account.";
       } catch (err) {
         statusBox.textContent =
-          "Please email " + SUPPORT_EMAIL + " from your Google Sign-In email with the subject 'PingBack Deletion Request'.";
+          "Please email " + SUPPORT_EMAIL + " from your Google Sign-In email with the subject 'Ping Back Deletion Request'.";
       }
       statusBox.classList.add("visible");
     });
