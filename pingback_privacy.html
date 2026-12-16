@@ -106,7 +106,7 @@
     <header>
       <div class="badge">Ping Back · On-Device AI Receptionist</div>
       <h1>Privacy Policy &amp; Terms of Use</h1>
-      <p class="meta">Effective Date: December 10, 2026 &middot; Version 1.0</p>
+      <p class="meta">Effective Date: December 15, 2026 &middot; Version 1.1</p>
     </header>
 
     <section>
@@ -128,7 +128,7 @@
       </p>
       <p>
         Callers can opt out at any time by replying <strong>STOP</strong>, <strong>UNSUBSCRIBE</strong>, <strong>ARRET</strong>,
-        <strong>QUIT</strong>, or <strong>END</strong>. Opt-out keywords are processed immediately and permanently add the caller's number to your local Do-Not-Text ledger.
+        <strong>QUIT</strong>, or <strong>END</strong>. Opt-out keywords are processed immediately and permanently add the caller's number to your Do-Not-Text ledger.
       </p>
     </section>
 
@@ -136,34 +136,38 @@
       <h2>3. Permissions, Data Handling &amp; Privacy</h2>
       <p>Ping Back is designed around on-device automation and strict data minimization:</p>
       <ul>
-        <li><strong>Phone State &amp; Call Log:</strong> Processed strictly on-device to detect unanswered incoming calls exclusively on your chosen Business SIM. Call logs are never uploaded to external servers.</li>
-        <li><strong>Contacts:</strong> Checked locally on-device to exclude saved personal contacts from automated replies, except repeat clients you explicitly select. Contact lists are never uploaded.</li>
+        <li><strong>Phone State &amp; Call Log:</strong> Processed strictly on-device to detect unanswered incoming calls exclusively on your chosen Business SIM. Call logs are not uploaded to external servers.</li>
+        <li><strong>Contacts:</strong> Checked locally on-device to exclude saved personal contacts from automated replies, except repeat clients you explicitly select. Contact lists and selected repeat-client phone numbers stay strictly on your device and are not uploaded.</li>
         <li><strong>Notification Reply Access:</strong> Used exclusively to continue active missed-call SMS/RCS booking threads in your default messaging app. Personal texts and notifications from other apps are ignored.</li>
-        <li><strong>Calendar Access (Optional):</strong> Used only if you enable external calendar mirroring or conflict checking, reading only anonymous busy start/end timestamps while keeping existing event titles and private details on-device.</li>
-        <li><strong>AI Reply Generation:</strong> During an active booking conversation, incoming customer SMS messages and your configured business rules are transmitted securely over HTTPS to the Google Gemini API solely to generate receptionist replies.</li>
-        <li><strong>No Sale or Advertising Use:</strong> Your call logs, contacts, transcripts, and customer information are never sold, rented, or shared with third parties for advertising or marketing.</li>
+        <li><strong>Calendar Access (Optional):</strong> Used only if you enable external calendar mirroring or conflict checking, reading anonymous busy start/end timestamps while keeping existing external event titles and private details on-device.</li>
+        <li><strong>AI Reply Generation:</strong> During an active booking chat (or an in-app test sandbox chat), incoming message text and your configured business profile rules are transmitted securely over HTTPS via Firebase AI Logic (Google Gemini API) solely to generate receptionist replies.</li>
+        <li><strong>Optional Google Cloud Backup:</strong> If you choose to sign in with Google under <em>Setup &rarr; Business</em>, Ping Back backs up your Business Profile settings, permanent <code>STOP</code> opt-out Do-Not-Text ledger, and scheduled appointments (including customer names, phone numbers, and job addresses) to Google Cloud Firestore under your authenticated account so you can restore your setup on another device. Call logs, SMS message transcripts, Lead Inbox histories, and Contacts are not uploaded to Cloud Backup.</li>
+        <li><strong>Free-Tier Anti-Abuse &amp; Subscriptions:</strong> To enforce the 3-reply free starter allowance and 25-message daily sandbox test cap across app reinstalls, Ping Back stores a salted SHA-256 cryptographic hash of a device identifier in Cloud Firestore (not linked to your name, email address, call logs, or SMS content). Subscription purchases and entitlement checks are processed securely through Google Play Billing.</li>
+        <li><strong>Diagnostics &amp; Crash Reporting:</strong> Non-personal crash logs and optional user-flagged AI reply feedback reports are collected through Firebase Crashlytics to diagnose stability issues and improve safety guardrails.</li>
+        <li><strong>No Sale or Advertising Use:</strong> Your call logs, contacts, transcripts, and customer information are not sold, rented, or shared with third parties for advertising or marketing.</li>
       </ul>
     </section>
 
     <section>
       <h2>4. Background Operation &amp; Battery Usage</h2>
       <p>
-        While Ping Back is set to <strong>Active</strong> (or temporarily <strong>Snoozed</strong>), it runs a lightweight foreground call-monitoring service so unanswered business calls can be detected immediately even when your screen is locked. When switched to <strong>Off</strong> or during scheduled <strong>Off Hours</strong>, this background service stops automatically.
+        While Ping Back is set to <strong>Active</strong>, temporarily <strong>Snoozed</strong>, or in scheduled <strong>Off Hours</strong>, it runs a lightweight foreground call-monitoring service so unanswered business calls can be detected immediately and scheduled working-hours transitions occur reliably even when your screen is locked. When switched to <strong>Off</strong>, this background service stops automatically.
       </p>
       <p>
-        For reliable delivery, Ping Back recommends exempting the app from Android battery restrictions. Keeping background execution unrestricted may result in a modest increase in standby battery usage while Active.
+        For reliable delivery, Ping Back recommends exempting the app from Android battery restrictions. Keeping background execution unrestricted may result in a modest increase in standby battery usage while running.
       </p>
     </section>
 
     <section>
       <h2>5. Data Retention &amp; Deletion Controls</h2>
       <p>
-        All message transcripts, captured lead summaries, opt-out records, and scheduled appointments are stored locally on your device. You stay in full control of your data and may:
+        All message transcripts, captured lead summaries, opt-out records, and scheduled appointments are stored locally on your device (with optional encrypted-in-transit Cloud Backup if you sign in with Google). You stay in full control of your data and may:
       </p>
       <ul>
         <li>Delete individual lead transcripts or remove appointments from the built-in Calendar at any time inside the app.</li>
+        <li>Permanently delete your Google Cloud Backup document and linked Firebase authentication account at any time inside <em>Setup &rarr; Business &rarr; Cloud Backup &rarr; Delete Account &amp; Cloud Data</em> (or by emailing us below).</li>
         <li>Revoke Call Log, SMS, Contacts, Calendar, or Notification Listener permissions at any time in Android System Settings.</li>
-        <li>Uninstall Ping Back to permanently erase all locally stored app databases and settings.</li>
+        <li>Uninstall Ping Back to permanently erase all locally stored app databases and settings (anonymized anti-abuse free-tier usage counters in Firestore persist across reinstalls).</li>
       </ul>
     </section>
 
@@ -197,7 +201,7 @@
     <section>
       <h2>9. Contact Us</h2>
       <p>
-        For privacy questions, data inquiries, or support, contact us at
+        For privacy questions, data deletion requests, or support, use <em>Setup &rarr; Support</em> inside the app or email us at
         <a href="mailto:newgenmobile@gmx.com">newgenmobile@gmx.com</a>.
       </p>
     </section>
