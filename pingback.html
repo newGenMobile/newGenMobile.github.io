@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ping Back — Smart Missed-Call &amp; SMS Automation for Android</title>
+  <meta name="description" content="Ping Back detects unanswered calls on your user-selected SIM line, sends automated SMS replies hands-free, and books follow-ups straight into your calendar." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#090D16',
+            charcoal: '#111827',
+            surface: '#0F1623',
+            emeraldPulse: '#10B981',
+            skyAccent: '#38BDF8',
+            indigoAccent: '#6366F1',
+          },
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+
+    body {
+      background-color: #090D16;
+      color: #F8FAFC;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Subtle grid background */
+    .bg-grid {
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse 80% 55% at 50% 0%, #000 50%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 80% 55% at 50% 0%, #000 50%, transparent 100%);
+    }
+
+    /* Ambient hero glow */
+    .hero-glow {
+      background:
+        radial-gradient(circle at 30% 35%, rgba(99, 102, 241, 0.22), transparent 55%),
+        radial-gradient(circle at 70% 60%, rgba(16, 185, 129, 0.16), transparent 52%),
+        radial-gradient(circle at 50% 20%, rgba(56, 189, 248, 0.12), transparent 48%);
+      filter: blur(48px);
+      pointer-events: none;
+    }
+
+    /* Glass card */
+    .glass-card {
+      background: linear-gradient(180deg, rgba(17, 24, 39, 0.85) 0%, rgba(13, 19, 31, 0.9) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.075);
+      box-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.04) inset;
+      transition: border-color 0.25s ease, transform 0.25s ease, background 0.25s ease;
+    }
+    .glass-card:hover {
+      border-color: rgba(255, 255, 255, 0.15);
+      transform: translateY(-2px);
+    }
+
+    /* Pulsing emerald dot */
+    @keyframes statusPulse {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55);
+      }
+      50% {
+        box-shadow: 0 0 0 6px rgba(16, 185, 129, 0);
+      }
+    }
+    .pulse-emerald {
+      animation: statusPulse 2.2s ease-in-out infinite;
+    }
+
+    /* Scroll reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Phone message entrance */
+    @keyframes msgIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .msg-animate {
+      animation: msgIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Custom slim scrollbar inside phone */
+    .phone-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+    .phone-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .phone-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 9999px;
+    }
+
+    /* Modal transitions */
+    .modal-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .modal-panel {
+      transform: translateY(10px) scale(0.97);
+      opacity: 0;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    }
+    .modal-backdrop.open .modal-panel {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-indigo-500/30 selection:text-white">
+
+  <!-- Background decorative grid -->
+  <div class="fixed inset-0 bg-grid pointer-events-none z-0" aria-hidden="true"></div>
+
+  <!-- 1. Sticky Minimal Navbar -->
+  <header class="sticky top-0 z-40 border-b border-white/[0.06] bg-[#090D16]/80 backdrop-blur-xl">
+    <nav class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8" aria-label="Main navigation">
+      <!-- Logo -->
+      <a href="#top" class="flex items-center gap-2.5 group focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 rounded-lg">
+        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 via-sky-500 to-emerald-400 p-[1.5px] shadow-sm shadow-indigo-500/20">
+          <span class="flex h-full w-full items-center justify-center rounded-[6.5px] bg-[#0B1120]">
+            <!-- Custom Ping Back SVG mark: signal arc + return arrow -->
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M5.5 11.5C5.5 7.91015 8.41015 5 12 5C14.7614 5 17.1211 6.72304 18.0628 9.1522" stroke="#38BDF8" stroke-width="2" stroke-linecap="round"/>
+              <path d="M19 13C19 16.5899 16.0899 19.5 12.5 19.5H7" stroke="#10B981" stroke-width="2" stroke-linecap="round"/>
+              <path d="M10.2 16.2L6.8 19.5L10.2 22.2" stroke="#10B981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 -0.4)"/>
+              <circle cx="12" cy="11.5" r="2.1" fill="#F8FAFC"/>
+            </svg>
+          </span>
+        </span>
+        <span class="text-[15px] font-semibold tracking-tight text-white group-hover:text-slate-200 transition-colors">Ping Back</span>
+      </a>
+
+      <!-- Minimal desktop links -->
+      <div class="hidden md:flex items-center gap-7 text-[13.5px] font-medium text-slate-400">
+        <a href="#how-it-works" class="hover:text-white transition-colors">How It Works</a>
+        <a href="#controls" class="hover:text-white transition-colors">Controls</a>
+        <a href="#privacy" class="hover:text-white transition-colors">Privacy</a>
+      </div>
+
+      <!-- Primary CTA -->
+      <div class="flex items-center gap-3">
+        <button type="button" data-open-modal="waitlist-modal" class="inline-flex items-center justify-center rounded-lg bg-white px-3.5 py-2 text-[13px] font-semibold text-slate-950 shadow-sm hover:bg-slate-200 active:scale-[0.98] transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#090D16]">
+          Get Early Access
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main id="top" class="relative z-10">
+
+    <!-- 2. Hero Section -->
+    <section class="relative mx-auto max-w-6xl px-4 pt-12 pb-20 sm:px-6 sm:pt-16 sm:pb-24 lg:px-8 lg:pt-20 lg:pb-28">
+      <!-- Radial ambient glow behind hero -->
+      <div class="hero-glow absolute -top-10 right-0 left-0 mx-auto h-[520px] w-full max-w-4xl lg:left-auto lg:right-0 lg:w-[620px]" aria-hidden="true"></div>
+
+      <div class="relative grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10">
+
+        <!-- Left Column -->
+        <div class="lg:col-span-6 text-center lg:text-left">
+          <!-- Live status pill -->
+          <div class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 text-[12.5px] font-medium text-slate-200 backdrop-blur-md">
+            <span class="h-2 w-2 rounded-full bg-emerald-400 pulse-emerald" aria-hidden="true"></span>
+            <span>Android &bull; User-Selected SIM Line</span>
+          </div>
+
+          <!-- Headline -->
+          <h1 class="mt-6 text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-[54px] lg:leading-[1.06]">
+            Every missed call gets a <span class="bg-gradient-to-r from-sky-400 via-indigo-300 to-emerald-400 bg-clip-text text-transparent">smart reply.</span>
+          </h1>
+
+          <!-- Subheadline -->
+          <p class="mx-auto mt-5 max-w-xl text-[16px] leading-relaxed text-slate-400 sm:text-[17.5px] lg:mx-0">
+            Ping Back detects unanswered calls on your selected SIM line, sends automated SMS replies hands-free, and books follow-ups straight into your calendar&mdash;while keeping you in full control.
+          </p>
+
+          <!-- CTAs -->
+          <div class="mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center lg:justify-start">
+            <button type="button" data-open-modal="waitlist-modal" class="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-[14.5px] font-semibold text-slate-950 shadow-lg shadow-white/5 hover:bg-slate-200 active:scale-[0.98] transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#090D16]">
+              <span>Join Google Play Launch</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+              </svg>
+            </button>
+
+            <button type="button" id="hero-simulate-btn" class="inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-5 py-3 text-[14.5px] font-medium text-white hover:bg-white/[0.08] hover:border-white/25 active:scale-[0.98] transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#090D16]">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+              </svg>
+              <span>Simulate a Missed Call</span>
+            </button>
+          </div>
+
+          <!-- Compact trust tags -->
+          <div class="mt-7 flex flex-wrap items-center justify-center gap-x-5 gap-y-2.5 text-[12.5px] font-medium text-slate-400 lg:justify-start">
+            <span class="inline-flex items-center gap-1.5">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              Full Auto or 1-Tap Draft
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              Skips Saved Contacts
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              Instant User Takeover
+            </span>
+          </div>
+        </div>
+
+        <!-- Right Column: Interactive Android Phone Frame Mockup -->
+        <div class="lg:col-span-6 flex flex-col items-center">
+          <div class="relative w-full max-w-[356px]">
+            <!-- Outer bezel -->
+            <div class="rounded-[40px] border border-white/15 bg-[#0D121E] p-2.5 shadow-2xl shadow-black/70 ring-1 ring-white/[0.04]">
+              <!-- Inner screen -->
+              <div class="overflow-hidden rounded-[31px] border border-white/[0.06] bg-[#090D16] flex flex-col h-[540px]">
+
+                <!-- Android Status Bar -->
+                <div class="flex items-center justify-between px-5 pt-2.5 pb-1.5 text-[11px] font-medium text-slate-400">
+                  <span>9:41</span>
+                  <!-- Small camera punch-hole -->
+                  <span class="h-2.5 w-2.5 rounded-full bg-black ring-1 ring-white/10" aria-hidden="true"></span>
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-[10px] tracking-tight text-slate-300">SIM 1</span>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 20h20V4L2 20z" fill-opacity="0.85"/></svg>
+                    <svg width="15" height="11" viewBox="0 0 24 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="1" y="2" width="19" height="12" rx="2.5"/><rect x="3.5" y="4.5" width="12" height="7" rx="1" fill="currentColor" stroke="none"/><path d="M22.5 6v4" stroke-linecap="round"/></svg>
+                  </div>
+                </div>
+
+                <!-- App Header with ACTIVE / OFF Toggle -->
+                <div class="flex items-center justify-between border-b border-white/[0.06] px-4 py-2.5 bg-[#0C1220]/90">
+                  <div class="flex items-center gap-2">
+                    <span id="phone-status-dot" class="h-2.5 w-2.5 rounded-full bg-emerald-400 pulse-emerald transition-colors"></span>
+                    <div>
+                      <div class="text-[13px] font-semibold text-white leading-tight">Ping Back</div>
+                      <div id="phone-status-sub" class="text-[10.5px] font-medium text-emerald-400 leading-tight">ACTIVE &bull; SIM 1</div>
+                    </div>
+                  </div>
+
+                  <!-- Toggle switch -->
+                  <button type="button" id="active-toggle" role="switch" aria-checked="true" aria-label="Toggle Ping Back active monitoring" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full bg-emerald-500/90 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400">
+                    <span id="active-toggle-knob" class="inline-block h-4 w-4 translate-x-6 rounded-full bg-white shadow transition-transform"></span>
+                  </button>
+                </div>
+
+                <!-- Persistent Foreground Notification Banner -->
+                <div id="fg-notification" class="border-b border-white/[0.06] bg-emerald-500/[0.07] px-3.5 py-2 transition-all duration-300 overflow-hidden max-h-16 opacity-100">
+                  <div class="flex items-center gap-2">
+                    <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-emerald-500/20 text-emerald-400">
+                      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                    </span>
+                    <p class="text-[10.5px] font-medium leading-snug text-emerald-100/95">
+                      Monitoring missed calls on your selected SIM line
+                    </p>
+                  </div>
+                </div>
+
+                <!-- Mode Switcher: Full Auto vs 1-Tap Draft -->
+                <div class="px-3.5 pt-2.5 pb-1.5">
+                  <div class="grid grid-cols-2 rounded-lg bg-white/[0.05] p-0.5 text-[11.5px] font-medium" role="tablist" aria-label="Reply mode">
+                    <button type="button" id="mode-auto-btn" role="tab" aria-selected="true" class="rounded-md bg-indigo-500/25 text-white border border-indigo-400/30 py-1.5 transition-all">
+                      Full Auto
+                    </button>
+                    <button type="button" id="mode-draft-btn" role="tab" aria-selected="false" class="rounded-md text-slate-400 hover:text-slate-200 border border-transparent py-1.5 transition-all">
+                      1-Tap Draft
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Interactive Conversation Preview Area -->
+                <div id="phone-feed" class="phone-scroll flex-1 overflow-y-auto px-3.5 py-2 space-y-2.5">
+                  <!-- Dynamically populated by JavaScript -->
+                </div>
+
+                <!-- User Takeover Banner (hidden until triggered) -->
+                <div id="takeover-banner" class="hidden border-t border-amber-400/25 bg-amber-500/10 px-3.5 py-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                      <span class="h-2 w-2 rounded-full bg-amber-400 shrink-0"></span>
+                      <span class="text-[11px] font-medium text-amber-200">User Takeover &mdash; Automated replies paused</span>
+                    </div>
+                    <button type="button" id="resume-auto-btn" class="text-[10.5px] font-semibold text-amber-300 underline hover:text-white shrink-0">Resume</button>
+                  </div>
+                </div>
+
+                <!-- Phone Bottom Action Bar -->
+                <div class="border-t border-white/[0.06] bg-[#0C1220] px-3 py-2.5 flex items-center gap-2">
+                  <button type="button" id="phone-simulate-btn" class="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-500/15 border border-emerald-400/30 px-2.5 py-1.5 text-[11.5px] font-semibold text-emerald-300 hover:bg-emerald-500/25 active:scale-[0.98] transition-all">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                    <span>Simulate Call</span>
+                  </button>
+                  <button type="button" id="open-messages-btn" class="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg bg-white/[0.05] border border-white/10 px-2.5 py-1.5 text-[11.5px] font-medium text-slate-200 hover:bg-white/[0.1] active:scale-[0.98] transition-all">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    <span>Open in Messages</span>
+                  </button>
+                </div>
+
+              </div>
+            </div>
+            <!-- Small hint under phone -->
+            <p class="mt-3 text-center text-[12px] text-slate-500">
+              Interactive preview &bull; Toggle <strong class="text-slate-400 font-medium">ACTIVE/OFF</strong>, switch modes, or tap <strong class="text-slate-400 font-medium">Open in Messages</strong>
+            </p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 3. How It Works (Compact 3-Step Strip) -->
+    <section id="how-it-works" class="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8 border-t border-white/[0.06]">
+      <div class="reveal text-center max-w-2xl mx-auto">
+        <p class="text-[12.5px] font-semibold uppercase tracking-widest text-sky-400">How It Works</p>
+        <h2 class="mt-2.5 text-2xl font-bold tracking-tight text-white sm:text-3xl">Three simple steps from missed call to booked.</h2>
+      </div>
+
+      <div class="mt-10 grid grid-cols-1 gap-5 md:grid-cols-3">
+        <!-- Step 01 -->
+        <article class="reveal glass-card rounded-2xl p-6">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-[12.5px] font-semibold text-indigo-400 bg-indigo-500/10 border border-indigo-400/20 rounded-md px-2 py-0.5">01</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#818CF8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </div>
+          <h3 class="mt-4 text-[17px] font-semibold text-white">Set Your Rules</h3>
+          <p class="mt-2 text-[14px] leading-relaxed text-slate-400">
+            Pick your SIM line, working hours schedule, daily new-thread cap, and Full Auto or 1-Tap Draft mode.
+          </p>
+        </article>
+
+        <!-- Step 02 -->
+        <article class="reveal glass-card rounded-2xl p-6" style="transition-delay: 80ms;">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-[12.5px] font-semibold text-sky-400 bg-sky-500/10 border border-sky-400/20 rounded-md px-2 py-0.5">02</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          </div>
+          <h3 class="mt-4 text-[17px] font-semibold text-white">Missed Call Triggers Reply</h3>
+          <p class="mt-2 text-[14px] leading-relaxed text-slate-400">
+            When an unsaved caller goes unanswered, Ping Back responds immediately via automated SMS.
+          </p>
+        </article>
+
+        <!-- Step 03 -->
+        <article class="reveal glass-card rounded-2xl p-6" style="transition-delay: 160ms;">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-[12.5px] font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-400/20 rounded-md px-2 py-0.5">03</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="m9 16 2 2 4-4"/></svg>
+          </div>
+          <h3 class="mt-4 text-[17px] font-semibold text-white">Follow-Up &amp; Book</h3>
+          <p class="mt-2 text-[14px] leading-relaxed text-slate-400">
+            Two-way follow-up replies log appointments into your Calendar tab, while opening Google Messages hands control right back to you.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 4. Smart Controls Grid (2x2) -->
+    <section id="controls" class="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8 border-t border-white/[0.06]">
+      <div class="reveal max-w-2xl">
+        <p class="text-[12.5px] font-semibold uppercase tracking-widest text-emerald-400">Smart Controls</p>
+        <h2 class="mt-2.5 text-2xl font-bold tracking-tight text-white sm:text-3xl">Guardrails designed for real phones.</h2>
+        <p class="mt-3 text-[15px] text-slate-400">Every rule is configured by you inside the Setup tab—no guesswork, no unwanted texts to personal contacts.</p>
+      </div>
+
+      <div class="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2">
+        <!-- Control 1 -->
+        <article class="reveal glass-card rounded-2xl p-6 flex items-start gap-4">
+          <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-500/12 border border-indigo-400/20 text-indigo-400">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </span>
+          <div>
+            <h3 class="text-[16px] font-semibold text-white">Working Hours &amp; Snooze</h3>
+            <p class="mt-1.5 text-[14px] leading-relaxed text-slate-400">
+              Define active schedules, off-hours transitions, and temporary snooze whenever you want quiet time.
+            </p>
+          </div>
+        </article>
+
+        <!-- Control 2 -->
+        <article class="reveal glass-card rounded-2xl p-6 flex items-start gap-4" style="transition-delay: 70ms;">
+          <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-500/12 border border-sky-400/20 text-sky-400">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="17" y1="8" x2="22" y2="13"/><line x1="22" y1="8" x2="17" y2="13"/></svg>
+          </span>
+          <div>
+            <h3 class="text-[16px] font-semibold text-white">Personal Contacts Excluded</h3>
+            <p class="mt-1.5 text-[14px] leading-relaxed text-slate-400">
+              Numbers saved in your Contacts are automatically skipped so friends and family never get an automated text.
+            </p>
+          </div>
+        </article>
+
+        <!-- Control 3 -->
+        <article class="reveal glass-card rounded-2xl p-6 flex items-start gap-4" style="transition-delay: 140ms;">
+          <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/12 border border-emerald-400/20 text-emerald-400">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </span>
+          <div>
+            <h3 class="text-[16px] font-semibold text-white">Safety Caps &amp; Draft Mode</h3>
+            <p class="mt-1.5 text-[14px] leading-relaxed text-slate-400">
+              Set daily new-thread limits or switch from Full Auto to 1-Tap Draft for manual approval before sending.
+            </p>
+          </div>
+        </article>
+
+        <!-- Control 4 -->
+        <article class="reveal glass-card rounded-2xl p-6 flex items-start gap-4" style="transition-delay: 210ms;">
+          <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/12 border border-amber-400/20 text-amber-400">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0"/><path d="M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
+          </span>
+          <div>
+            <h3 class="text-[16px] font-semibold text-white">Instant User Takeover</h3>
+            <p class="mt-1.5 text-[14px] leading-relaxed text-slate-400">
+              Jump into the thread in Google Messages at any time to immediately pause automated follow-ups.
+            </p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 5. Transparency & Privacy Section -->
+    <section id="privacy" class="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8 border-t border-white/[0.06]">
+      <div class="reveal rounded-3xl border border-white/[0.08] bg-gradient-to-br from-[#111827] via-[#0D1422] to-[#0B1220] p-7 sm:p-10">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p class="text-[12.5px] font-semibold uppercase tracking-widest text-indigo-400">Transparency &amp; Privacy</p>
+            <h2 class="mt-2 text-2xl font-bold tracking-tight text-white sm:text-3xl">Built with visible control.</h2>
+          </div>
+          <button type="button" data-open-modal="permissions-modal" class="self-start sm:self-auto inline-flex items-center gap-1.5 text-[13.5px] font-medium text-sky-400 hover:text-sky-300 transition-colors">
+            <span>View Permissions Summary</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </button>
+        </div>
+
+        <div class="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3 md:gap-8 pt-6 border-t border-white/[0.06]">
+          <div>
+            <h3 class="text-[15px] font-semibold text-white flex items-center gap-2">
+              <span class="h-1.5 w-1.5 rounded-full bg-indigo-400"></span>
+              Clear Disclosure First
+            </h3>
+            <p class="mt-2 text-[13.5px] leading-relaxed text-slate-400">
+              Runtime permissions (Call Log, Phone State, SMS, Contacts, Notification Reply Access) are explained clearly in-app before you opt in.
+            </p>
+          </div>
+          <div>
+            <h3 class="text-[15px] font-semibold text-white flex items-center gap-2">
+              <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+              Visible While Active
+            </h3>
+            <p class="mt-2 text-[13.5px] leading-relaxed text-slate-400">
+              A persistent notification stays visible whenever Ping Back is actively monitoring your selected SIM line, and stops immediately when toggled OFF.
+            </p>
+          </div>
+          <div>
+            <h3 class="text-[15px] font-semibold text-white flex items-center gap-2">
+              <span class="h-1.5 w-1.5 rounded-full bg-sky-400"></span>
+              Optional Cloud Backup
+            </h3>
+            <p class="mt-2 text-[13.5px] leading-relaxed text-slate-400">
+              Core missed-call detection runs on-device, with optional sign-in only if you choose to back up your settings.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Minimal Footer CTA -->
+    <section class="mx-auto max-w-6xl px-4 pt-8 pb-16 sm:px-6 lg:px-8">
+      <div class="reveal text-center rounded-3xl border border-white/[0.07] bg-white/[0.02] px-6 py-12 sm:py-14">
+        <h2 class="text-2xl font-bold tracking-tight text-white sm:text-3xl">Ready when you can't pick up.</h2>
+        <p class="mx-auto mt-3 max-w-md text-[15px] text-slate-400">Get notified as soon as Ping Back launches on Google Play.</p>
+        <button type="button" data-open-modal="waitlist-modal" class="mt-6 inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 text-[14.5px] font-semibold text-slate-950 hover:bg-slate-200 active:scale-[0.98] transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400">
+          Get Early Access
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Minimal Footer -->
+  <footer class="relative z-10 border-t border-white/[0.06] bg-[#070A12]">
+    <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-5 px-4 py-8 text-[13px] text-slate-400 sm:flex-row sm:px-6 lg:px-8">
+      <div class="flex flex-col items-center gap-1 sm:items-start">
+        <div class="flex items-center gap-2 text-white font-semibold">
+          <span class="flex h-6 w-6 items-center justify-center rounded-md bg-gradient-to-br from-indigo-500 via-sky-500 to-emerald-400 p-[1px]">
+            <span class="flex h-full w-full items-center justify-center rounded-[5px] bg-[#0B1120]">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M5.5 11.5C5.5 7.91015 8.41015 5 12 5C14.7614 5 17.1211 6.72304 18.0628 9.1522" stroke="#38BDF8" stroke-width="2.2" stroke-linecap="round"/>
+                <path d="M19 13C19 16.5899 16.0899 19.5 12.5 19.5H7" stroke="#10B981" stroke-width="2.2" stroke-linecap="round"/>
+                <circle cx="12" cy="11.5" r="2.2" fill="#F8FAFC"/>
+              </svg>
+            </span>
+          </span>
+          <span>Ping Back</span>
+        </div>
+        <span class="text-[12px] text-slate-500">Android App &bull; Coming Soon to Google Play</span>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-6">
+        <button type="button" data-open-modal="permissions-modal" class="hover:text-white transition-colors">Permissions Summary</button>
+        <a href="mailto:hello@pingbackapp.com" class="hover:text-white transition-colors">Contact</a>
+        <span class="text-slate-500">&copy; 2026 Ping Back</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Waitlist Modal -->
+  <div id="waitlist-modal" class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="waitlist-title">
+    <div class="modal-panel relative w-full max-w-md rounded-2xl border border-white/10 bg-[#111827] p-6 shadow-2xl">
+      <button type="button" data-close-modal class="absolute right-4 top-4 rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white transition-colors" aria-label="Close modal">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+
+      <div id="waitlist-form-view">
+        <div class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/15 border border-emerald-400/25 text-emerald-400">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        </div>
+        <h3 id="waitlist-title" class="mt-4 text-xl font-bold text-white">Join Google Play Launch</h3>
+        <p class="mt-1.5 text-[14px] text-slate-400">Leave your email and we&rsquo;ll send a single heads-up when Ping Back is live on Google Play.</p>
+
+        <form id="waitlist-form" class="mt-5 space-y-3" novalidate>
+          <div>
+            <label for="waitlist-email" class="sr-only">Email address</label>
+            <input id="waitlist-email" type="email" required placeholder="you@example.com" class="w-full rounded-xl border border-white/15 bg-[#090D16] px-4 py-2.5 text-[14.5px] text-white placeholder-slate-500 focus:border-sky-400 focus:outline-none focus:ring-2 focus:ring-sky-400/25" />
+            <p id="waitlist-error" class="mt-1.5 hidden text-[12.5px] text-rose-400">Please enter a valid email address.</p>
+          </div>
+          <button type="submit" class="w-full rounded-xl bg-white px-4 py-2.5 text-[14.5px] font-semibold text-slate-950 hover:bg-slate-200 active:scale-[0.98] transition-all">
+            Notify Me
+          </button>
+        </form>
+        <p class="mt-3 text-center text-[11.5px] text-slate-500">No spam. Client-side preview demo.</p>
+      </div>
+
+      <div id="waitlist-success-view" class="hidden text-center py-4">
+        <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-400">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <h3 class="mt-4 text-xl font-bold text-white">You&rsquo;re on the list!</h3>
+        <p class="mt-2 text-[14px] text-slate-400">
+          We&rsquo;ve saved <span id="waitlist-saved-email" class="text-white font-medium"></span> for launch updates.
+        </p>
+        <button type="button" data-close-modal class="mt-6 w-full rounded-xl border border-white/15 bg-white/[0.06] px-4 py-2.5 text-[14px] font-medium text-white hover:bg-white/[0.12] transition-colors">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Permissions Summary Modal -->
+  <div id="permissions-modal" class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="permissions-title">
+    <div class="modal-panel relative w-full max-w-lg max-h-[85vh] overflow-y-auto rounded-2xl border border-white/10 bg-[#111827] p-6 shadow-2xl">
+      <button type="button" data-close-modal class="absolute right-4 top-4 rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white transition-colors" aria-label="Close modal">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+
+      <h3 id="permissions-title" class="text-xl font-bold text-white">Permissions Summary</h3>
+      <p class="mt-1.5 text-[13.5px] text-slate-400">Ping Back explains each permission in-app before asking you to allow it.</p>
+
+      <ul class="mt-5 divide-y divide-white/[0.07] text-[13.5px]">
+        <li class="py-3">
+          <div class="font-semibold text-white">Call Log &amp; Phone State</div>
+          <p class="mt-0.5 text-slate-400">Detects unanswered incoming calls specifically on your user-selected SIM line.</p>
+        </li>
+        <li class="py-3">
+          <div class="font-semibold text-white">Send SMS</div>
+          <p class="mt-0.5 text-slate-400">Sends automated opening replies (or 1-Tap Drafts you approve) when a call is missed.</p>
+        </li>
+        <li class="py-3">
+          <div class="font-semibold text-white">Read Contacts</div>
+          <p class="mt-0.5 text-slate-400">Automatically skips numbers saved in your personal Contacts so friends and family never get an automated reply.</p>
+        </li>
+        <li class="py-3">
+          <div class="font-semibold text-white">Notification Reply Access</div>
+          <p class="mt-0.5 text-slate-400">Handles two-way SMS follow-ups and pauses immediately when you open the thread in Google Messages.</p>
+        </li>
+        <li class="py-3">
+          <div class="font-semibold text-white">Foreground Service Notification</div>
+          <p class="mt-0.5 text-slate-400">Displays a persistent notification only while Ping Back is ACTIVE to monitor missed calls reliably. Stops immediately when toggled OFF.</p>
+        </li>
+      </ul>
+
+      <button type="button" data-close-modal class="mt-5 w-full rounded-xl bg-white px-4 py-2.5 text-[14px] font-semibold text-slate-950 hover:bg-slate-200 transition-colors">
+        Got It
+      </button>
+    </div>
+  </div>
+
+  <!-- Interactive JavaScript -->
+  <script>
+    (function () {
+      // --- Scroll reveal observer ---
+      const revealEls = document.querySelectorAll('.reveal');
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('visible');
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12 });
+        revealEls.forEach((el) => observer.observe(el));
+      } else {
+        revealEls.forEach((el) => el.classList.add('visible'));
+      }
+
+      // --- Phone Interactive State ---
+      const activeToggle = document.getElementById('active-toggle');
+      const activeToggleKnob = document.getElementById('active-toggle-knob');
+      const phoneStatusDot = document.getElementById('phone-status-dot');
+      const phoneStatusSub = document.getElementById('phone-status-sub');
+      const fgNotification = document.getElementById('fg-notification');
+      const modeAutoBtn = document.getElementById('mode-auto-btn');
+      const modeDraftBtn = document.getElementById('mode-draft-btn');
+      const phoneFeed = document.getElementById('phone-feed');
+      const takeoverBanner = document.getElementById('takeover-banner');
+      const resumeAutoBtn = document.getElementById('resume-auto-btn');
+      const heroSimulateBtn = document.getElementById('hero-simulate-btn');
+      const phoneSimulateBtn = document.getElementById('phone-simulate-btn');
+      const openMessagesBtn = document.getElementById('open-messages-btn');
+
+      let isActive = true;
+      let replyMode = 'auto'; // 'auto' | 'draft'
+      let isTakeover = false;
+      let simTimers = [];
+
+      function clearSimTimers() {
+        simTimers.forEach((id) => clearTimeout(id));
+        simTimers = [];
+      }
+
+      function scrollFeed() {
+        phoneFeed.scrollTop = phoneFeed.scrollHeight;
+      }
+
+      function appendHtml(html) {
+        const wrap = document.createElement('div');
+        wrap.innerHTML = html.trim();
+        const node = wrap.firstChild;
+        if (node) {
+          node.classList.add('msg-animate');
+          phoneFeed.appendChild(node);
+          scrollFeed();
+        }
+        return node;
+      }
+
+      function renderMissedCallCard() {
+        return `
+          <div class="rounded-xl border border-rose-500/25 bg-rose-500/[0.08] px-3 py-2.5 flex items-center gap-2.5">
+            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-rose-500/20 text-rose-400">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-3.33-2.67m-2.67-3.34a19.79 19.79 0 0 1-3.07-8.63A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"/><line x1="23" y1="1" x2="1" y2="23"/></svg>
+            </span>
+            <div class="min-w-0 flex-1">
+              <div class="text-[12px] font-semibold text-white truncate">(555) 019-4820</div>
+              <div class="text-[10.5px] text-rose-300/90">Missed call &bull; Unsaved number</div>
+            </div>
+            <span class="text-[10px] text-slate-400 shrink-0">Now</span>
+          </div>
+        `;
+      }
+
+      function renderOutgoingSms(text, tag) {
+        return `
+          <div class="flex flex-col items-end gap-1">
+            <div class="max-w-[88%] rounded-2xl rounded-br-sm bg-indigo-500/90 px-3 py-2 text-[11.5px] leading-snug text-white shadow-sm">
+              ${text}
+            </div>
+            ${tag ? `<span class="text-[9.5px] font-medium text-emerald-400 pr-1">${tag}</span>` : ''}
+          </div>
+        `;
+      }
+
+      function renderIncomingSms(text) {
+        return `
+          <div class="flex flex-col items-start">
+            <div class="max-w-[86%] rounded-2xl rounded-bl-sm border border-white/10 bg-[#151D2E] px-3 py-2 text-[11.5px] leading-snug text-slate-200">
+              ${text}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderCalendarToast() {
+        return `
+          <div class="mx-auto mt-1 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-emerald-400/25 bg-emerald-500/12 px-3 py-2 text-[11px] font-semibold text-emerald-300">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="m9 16 2 2 4-4"/></svg>
+            <span>Added to Calendar &bull; Thu 2:00 PM</span>
+          </div>
+        `;
+      }
+
+      function renderDraftCard() {
+        return `
+          <div id="draft-approval-card" class="rounded-xl border border-sky-400/30 bg-sky-500/[0.08] p-2.5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-sky-300">1-Tap Draft Ready</span>
+              <span class="text-[10px] text-slate-400">Awaiting approval</span>
+            </div>
+            <p class="text-[11.5px] leading-snug text-slate-200">
+              &ldquo;Sorry I missed your call! How can I help you today?&rdquo;
+            </p>
+            <button type="button" id="send-draft-btn" class="w-full rounded-lg bg-sky-400 px-3 py-1.5 text-[11.5px] font-semibold text-slate-950 hover:bg-sky-300 active:scale-[0.98] transition-all">
+              Send Draft
+            </button>
+          </div>
+        `;
+      }
+
+      function runFollowUpSequence() {
+        if (isTakeover || !isActive) return;
+
+        simTimers.push(setTimeout(() => {
+          if (isTakeover || !isActive) return;
+          appendHtml(renderIncomingSms('Are you free Thu at 2 PM to chat about a quote?'));
+        }, 700));
+
+        simTimers.push(setTimeout(() => {
+          if (isTakeover || !isActive) return;
+          appendHtml(renderOutgoingSms('Thursday at 2:00 PM works! I&rsquo;ve noted it down and will follow up then.', 'Auto follow-up'));
+        }, 1650));
+
+        simTimers.push(setTimeout(() => {
+          if (isTakeover || !isActive) return;
+          appendHtml(renderCalendarToast());
+        }, 2350));
+      }
+
+      function loadDefaultSnapshot() {
+        clearSimTimers();
+        isTakeover = false;
+        takeoverBanner.classList.add('hidden');
+        phoneFeed.innerHTML = '';
+        appendHtml(renderMissedCallCard());
+        appendHtml(renderOutgoingSms('Sorry I missed your call! How can I help you today?', 'Automated SMS'));
+        appendHtml(renderIncomingSms('Are you free Thu at 2 PM to chat about a quote?'));
+        appendHtml(renderOutgoingSms('Thursday at 2:00 PM works! I&rsquo;ve noted it down and will follow up then.', 'Auto follow-up'));
+        appendHtml(renderCalendarToast());
+      }
+
+      function simulateMissedCall() {
+        clearSimTimers();
+        if (!isActive) {
+          setActiveState(true);
+        }
+        isTakeover = false;
+        takeoverBanner.classList.add('hidden');
+        phoneFeed.innerHTML = '';
+
+        // Step 1: Missed call card
+        appendHtml(renderMissedCallCard());
+
+        // Step 2: Reply based on mode
+        simTimers.push(setTimeout(() => {
+          if (isTakeover || !isActive) return;
+
+          if (replyMode === 'draft') {
+            appendHtml(renderDraftCard());
+            const sendBtn = document.getElementById('send-draft-btn');
+            if (sendBtn) {
+              sendBtn.addEventListener('click', () => {
+                const card = document.getElementById('draft-approval-card');
+                if (card) card.remove();
+                appendHtml(renderOutgoingSms('Sorry I missed your call! How can I help you today?', 'Sent via 1-Tap Draft'));
+                runFollowUpSequence();
+              });
+            }
+          } else {
+            appendHtml(renderOutgoingSms('Sorry I missed your call! How can I help you today?', 'Automated SMS'));
+            runFollowUpSequence();
+          }
+        }, 650));
+      }
+
+      function setActiveState(nextActive) {
+        isActive = nextActive;
+        activeToggle.setAttribute('aria-checked', String(isActive));
+
+        if (isActive) {
+          activeToggle.classList.remove('bg-slate-600');
+          activeToggle.classList.add('bg-emerald-500/90');
+          activeToggleKnob.classList.remove('translate-x-1');
+          activeToggleKnob.classList.add('translate-x-6');
+          phoneStatusDot.classList.remove('bg-slate-500');
+          phoneStatusDot.classList.add('bg-emerald-400', 'pulse-emerald');
+          phoneStatusSub.textContent = 'ACTIVE \u2022 SIM 1';
+          phoneStatusSub.classList.remove('text-slate-400');
+          phoneStatusSub.classList.add('text-emerald-400');
+          fgNotification.classList.remove('max-h-0', 'opacity-0', 'py-0', 'border-b-0');
+          fgNotification.classList.add('max-h-16', 'opacity-100', 'py-2', 'border-b');
+        } else {
+          clearSimTimers();
+          activeToggle.classList.add('bg-slate-600');
+          activeToggle.classList.remove('bg-emerald-500/90');
+          activeToggleKnob.classList.add('translate-x-1');
+          activeToggleKnob.classList.remove('translate-x-6');
+          phoneStatusDot.classList.add('bg-slate-500');
+          phoneStatusDot.classList.remove('bg-emerald-400', 'pulse-emerald');
+          phoneStatusSub.textContent = 'OFF \u2022 Monitoring paused';
+          phoneStatusSub.classList.add('text-slate-400');
+          phoneStatusSub.classList.remove('text-emerald-400');
+          fgNotification.classList.add('max-h-0', 'opacity-0', 'py-0', 'border-b-0');
+          fgNotification.classList.remove('max-h-16', 'opacity-100', 'py-2', 'border-b');
+        }
+      }
+
+      function setReplyMode(mode) {
+        replyMode = mode;
+        const autoSelected = mode === 'auto';
+        modeAutoBtn.setAttribute('aria-selected', String(autoSelected));
+        modeDraftBtn.setAttribute('aria-selected', String(!autoSelected));
+
+        if (autoSelected) {
+          modeAutoBtn.className = 'rounded-md bg-indigo-500/25 text-white border border-indigo-400/30 py-1.5 transition-all';
+          modeDraftBtn.className = 'rounded-md text-slate-400 hover:text-slate-200 border border-transparent py-1.5 transition-all';
+        } else {
+          modeDraftBtn.className = 'rounded-md bg-sky-500/25 text-white border border-sky-400/30 py-1.5 transition-all';
+          modeAutoBtn.className = 'rounded-md text-slate-400 hover:text-slate-200 border border-transparent py-1.5 transition-all';
+        }
+      }
+
+      // Wire controls
+      activeToggle.addEventListener('click', () => setActiveState(!isActive));
+      modeAutoBtn.addEventListener('click', () => {
+        setReplyMode('auto');
+        simulateMissedCall();
+      });
+      modeDraftBtn.addEventListener('click', () => {
+        setReplyMode('draft');
+        simulateMissedCall();
+      });
+
+      phoneSimulateBtn.addEventListener('click', simulateMissedCall);
+      heroSimulateBtn.addEventListener('click', () => {
+        const phoneEl = document.getElementById('phone-feed');
+        if (window.innerWidth < 1024 && phoneEl) {
+          phoneEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        simulateMissedCall();
+      });
+
+      openMessagesBtn.addEventListener('click', () => {
+        clearSimTimers();
+        isTakeover = true;
+        takeoverBanner.classList.remove('hidden');
+      });
+
+      resumeAutoBtn.addEventListener('click', () => {
+        isTakeover = false;
+        takeoverBanner.classList.add('hidden');
+      });
+
+      // Load compelling initial snapshot
+      loadDefaultSnapshot();
+
+      // --- Accessible Modals ---
+      let lastFocusedEl = null;
+
+      function openModal(id) {
+        const modal = document.getElementById(id);
+        if (!modal) return;
+        lastFocusedEl = document.activeElement;
+        modal.classList.add('open');
+        document.body.classList.add('overflow-hidden');
+
+        // Focus first interactive input or close button
+        const focusTarget = modal.querySelector('input, button[type="submit"], button[data-close-modal]');
+        if (focusTarget) {
+          setTimeout(() => focusTarget.focus(), 60);
+        }
+      }
+
+      function closeAllModals() {
+        document.querySelectorAll('.modal-backdrop.open').forEach((modal) => {
+          modal.classList.remove('open');
+        });
+        document.body.classList.remove('overflow-hidden');
+        if (lastFocusedEl && typeof lastFocusedEl.focus === 'function') {
+          lastFocusedEl.focus();
+          lastFocusedEl = null;
+        }
+      }
+
+      document.querySelectorAll('[data-open-modal]').forEach((btn) => {
+        btn.addEventListener('click', () => openModal(btn.getAttribute('data-open-modal')));
+      });
+
+      document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+        btn.addEventListener('click', closeAllModals);
+      });
+
+      document.querySelectorAll('.modal-backdrop').forEach((backdrop) => {
+        backdrop.addEventListener('click', (e) => {
+          if (e.target === backdrop) closeAllModals();
+        });
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeAllModals();
+      });
+
+      // --- Waitlist Form Validation ---
+      const waitlistForm = document.getElementById('waitlist-form');
+      const waitlistEmail = document.getElementById('waitlist-email');
+      const waitlistError = document.getElementById('waitlist-error');
+      const waitlistFormView = document.getElementById('waitlist-form-view');
+      const waitlistSuccessView = document.getElementById('waitlist-success-view');
+      const waitlistSavedEmail = document.getElementById('waitlist-saved-email');
+
+      waitlistForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const email = waitlistEmail.value.trim();
+        const isValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+        if (!isValid) {
+          waitlistError.classList.remove('hidden');
+          waitlistEmail.classList.add('border-rose-400/70');
+          waitlistEmail.focus();
+          return;
+        }
+
+        waitlistError.classList.add('hidden');
+        waitlistEmail.classList.remove('border-rose-400/70');
+        waitlistSavedEmail.textContent = email;
+        waitlistFormView.classList.add('hidden');
+        waitlistSuccessView.classList.remove('hidden');
+      });
+    })();
+  </script>
+</body>
+</html>
