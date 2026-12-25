@@ -1,0 +1,2683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>True Amps — Always-On Charging Display &amp; Battery Insights</title>
+  <meta name="description" content="Transform your Android charging screen into a stunning AMOLED Always-On Display with live wattage telemetry, 21 charging animations, an interactive Pixel Cat, and Charger Grader insights." />
+  <meta name="theme-color" content="#000000" />
+  <meta property="og:title" content="True Amps — Always-On Charging Display" />
+  <meta property="og:description" content="Live charging telemetry, 21 AMOLED animations including an interactive Pixel Cat, smart battery alerts, and Charger Grader insights." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="icon.webp" />
+  <link rel="icon" type="image/webp" href="icon.webp" />
+  <link rel="apple-touch-icon" href="icon.webp" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #000000;
+      --surface: #0a0c10;
+      --surface-2: #11151d;
+      --surface-hover: #161b25;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --text: #f5f7fa;
+      --text-muted: #9aa3b2;
+      --text-dim: #646e80;
+      --accent: #2196f3;
+      --accent-rgb: 33, 150, 243;
+      --emerald: #00e676;
+      --amber: #ff9500;
+      --crimson: #ff3b30;
+      --violet: #bf5af2;
+      --pink: #ff8da1;
+      --radius: 20px;
+      --radius-sm: 12px;
+      --max-w: 1120px;
+      --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      line-height: 1.55;
+    }
+
+    /* Ambient top radial glow synced to live accent */
+    .ambient-glow {
+      position: fixed;
+      top: -240px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 960px;
+      height: 560px;
+      background: radial-gradient(ellipse at center, rgba(var(--accent-rgb), 0.16) 0%, rgba(var(--accent-rgb), 0.04) 45%, transparent 72%);
+      pointer-events: none;
+      z-index: 0;
+      transition: background 0.45s ease;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 24px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Navigation */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      flex-shrink: 0;
+      color: var(--accent);
+      transition: color 0.35s ease, filter 0.35s ease;
+      filter: drop-shadow(0 0 10px rgba(var(--accent-rgb), 0.45));
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 10px 18px;
+      border: 1px solid transparent;
+      transition: transform 0.16s ease, background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #030712;
+      box-shadow: 0 0 24px rgba(var(--accent-rgb), 0.32);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.1);
+      box-shadow: 0 0 32px rgba(var(--accent-rgb), 0.48);
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .btn-sm {
+      font-size: 0.8rem;
+      padding: 7px 14px;
+    }
+
+    .btn-pill-active {
+      border-color: rgba(var(--accent-rgb), 0.65);
+      background: rgba(var(--accent-rgb), 0.16);
+      color: var(--text);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 64px 0 72px;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 48px;
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(var(--accent-rgb), 0.1);
+      border: 1px solid rgba(var(--accent-rgb), 0.28);
+      border-radius: 999px;
+      padding: 5px 12px;
+      margin-bottom: 20px;
+      transition: color 0.35s ease, background 0.35s ease, border-color 0.35s ease;
+    }
+
+    .eyebrow-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+      animation: pulseDot 1.8s ease-in-out infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.75); }
+    }
+
+    h1 {
+      margin: 0 0 18px;
+      font-size: clamp(2.5rem, 5.2vw, 4rem);
+      line-height: 1.06;
+      letter-spacing: -0.04em;
+      font-weight: 800;
+    }
+
+    .accent-text {
+      color: var(--accent);
+      transition: color 0.35s ease;
+    }
+
+    .hero-copy p {
+      margin: 0 0 28px;
+      color: var(--text-muted);
+      font-size: 1.08rem;
+      max-width: 520px;
+    }
+
+    .hero-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 30px;
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px 26px;
+      color: var(--text-dim);
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+
+    .hero-meta span {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .hero-meta strong {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* Interactive Phone AOD Showcase */
+    .aod-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .phone-frame {
+      position: relative;
+      width: 100%;
+      max-width: 344px;
+      aspect-ratio: 9 / 16.4;
+      border-radius: 44px;
+      background: #000;
+      border: 6px solid #1a1d24;
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.1),
+        0 28px 80px rgba(0, 0, 0, 0.9),
+        0 0 65px rgba(var(--accent-rgb), 0.16);
+      overflow: hidden;
+      transition: box-shadow 0.45s ease;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+
+    .phone-frame.ambient-dim .aod-canvas {
+      opacity: 0.72;
+    }
+
+    .phone-frame.ambient-dim .aod-hud-top,
+    .phone-frame.ambient-dim .aod-hud-bottom {
+      opacity: 0.48;
+    }
+
+    .phone-notch {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #0d1016;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    .aod-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: pointer;
+      image-rendering: pixelated;
+      transition: opacity 0.35s ease;
+    }
+
+    .aod-hud-top {
+      position: absolute;
+      top: 36px;
+      left: 0;
+      right: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      pointer-events: none;
+      z-index: 4;
+      transition: opacity 0.4s ease;
+    }
+
+    .aod-clock {
+      font-size: 2.35rem;
+      font-weight: 300;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      color: #f8fafc;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .aod-date-weather {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.76rem;
+      color: rgba(255, 255, 255, 0.58);
+      font-weight: 500;
+    }
+
+    .aod-center-readout {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      pointer-events: none;
+      z-index: 4;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .aod-bolt {
+      width: 16px;
+      height: 16px;
+      color: var(--accent);
+      margin-bottom: 2px;
+      transition: color 0.35s ease;
+    }
+
+    .aod-pct {
+      font-size: 2.4rem;
+      font-weight: 700;
+      letter-spacing: -0.05em;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      color: #fff;
+    }
+
+    .aod-pct span {
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-left: 1px;
+    }
+
+    .aod-watts {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--accent);
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      transition: color 0.35s ease;
+    }
+
+    .aod-hud-bottom {
+      position: absolute;
+      bottom: 24px;
+      left: 18px;
+      right: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      pointer-events: none;
+      z-index: 4;
+      transition: opacity 0.4s ease;
+    }
+
+    .aod-telemetry-row {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      width: 100%;
+      font-family: var(--mono);
+      font-size: 0.66rem;
+      color: rgba(255, 255, 255, 0.56);
+    }
+
+    .aod-telemetry-item strong {
+      display: block;
+      color: rgba(255, 255, 255, 0.88);
+      font-size: 0.74rem;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .aod-interactive-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-family: var(--mono);
+      font-size: 0.6rem;
+      letter-spacing: 0.07em;
+      color: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(8px);
+    }
+
+    .aod-pet-toast {
+      position: absolute;
+      top: 104px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-6px);
+      background: rgba(15, 20, 30, 0.88);
+      border: 1px solid rgba(var(--accent-rgb), 0.4);
+      color: #fff;
+      font-size: 0.7rem;
+      font-family: var(--mono);
+      padding: 4px 10px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 6;
+      white-space: nowrap;
+    }
+
+    .aod-pet-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Controls panel under phone */
+    .sim-controls {
+      width: 100%;
+      max-width: 390px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .sim-btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+    }
+
+    .sim-slider-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .sim-slider-row label {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      min-width: 58px;
+      color: var(--text-muted);
+    }
+
+    .sim-slider-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .sim-slider-val {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      min-width: 38px;
+      text-align: right;
+      color: var(--text);
+    }
+
+    .swatch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .swatches {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .swatch {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      padding: 0;
+      transition: transform 0.15s ease, border-color 0.2s ease;
+    }
+
+    .swatch:hover {
+      transform: scale(1.14);
+    }
+
+    .swatch.active {
+      border-color: #ffffff;
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.25);
+    }
+
+    .pet-stats {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      color: var(--text-dim);
+    }
+
+    .pet-stats b {
+      color: var(--text-muted);
+    }
+
+    /* Sections */
+    section {
+      padding: 72px 0;
+    }
+
+    .section-head {
+      max-width: 640px;
+      margin-bottom: 36px;
+    }
+
+    .section-kicker {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 10px;
+      transition: color 0.35s ease;
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: clamp(1.85rem, 3.4vw, 2.55rem);
+      letter-spacing: -0.03em;
+      line-height: 1.12;
+      font-weight: 700;
+    }
+
+    .section-head p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 1.02rem;
+    }
+
+    /* Bento Features */
+    .bento {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: border-color 0.25s ease, transform 0.2s ease, background 0.25s ease;
+    }
+
+    .card:hover {
+      border-color: rgba(var(--accent-rgb), 0.35);
+      background: var(--surface-2);
+      transform: translateY(-2px);
+    }
+
+    .card-wide {
+      grid-column: span 2;
+    }
+
+    .card-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(var(--accent-rgb), 0.12);
+      color: var(--accent);
+      border: 1px solid rgba(var(--accent-rgb), 0.24);
+      transition: color 0.35s ease, background 0.35s ease, border-color 0.35s ease;
+    }
+
+    .card h3 {
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+    }
+
+    .card p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: auto;
+      padding-top: 6px;
+    }
+
+    .chip {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    /* Interactive Charger Grader Preview */
+    .insights-panel {
+      display: grid;
+      grid-template-columns: 1.3fr 0.7fr;
+      gap: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 28px;
+    }
+
+    .charger-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .chart-box {
+      background: #040609;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 18px 12px;
+      position: relative;
+    }
+
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 12px;
+      gap: 12px;
+    }
+
+    .chart-title {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .chart-live {
+      font-family: var(--mono);
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--accent);
+      transition: color 0.35s ease;
+    }
+
+    .curve-svg {
+      width: 100%;
+      height: 160px;
+      display: block;
+      overflow: visible;
+    }
+
+    .score-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: #040609;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      gap: 16px;
+    }
+
+    .score-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .score-grade {
+      font-size: 2.8rem;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      color: var(--accent);
+      transition: color 0.35s ease;
+    }
+
+    .score-label {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .stat-tile {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .stat-tile small {
+      display: block;
+      font-family: var(--mono);
+      font-size: 0.66rem;
+      color: var(--text-dim);
+      margin-bottom: 3px;
+    }
+
+    .stat-tile strong {
+      font-size: 0.98rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pillar-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .pillar-row {
+      display: grid;
+      grid-template-columns: 96px 1fr 34px;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .bar-track {
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--accent);
+      transition: width 0.45s ease, background 0.35s ease;
+    }
+
+    /* Animations Gallery */
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+
+    .anim-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 12px;
+    }
+
+    .anim-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: border-color 0.2s ease, transform 0.18s ease, background 0.2s ease;
+    }
+
+    .anim-card:hover {
+      border-color: rgba(var(--accent-rgb), 0.4);
+      background: var(--surface-2);
+      transform: translateY(-2px);
+    }
+
+    .anim-card.featured {
+      border-color: rgba(var(--accent-rgb), 0.48);
+      background: linear-gradient(155deg, rgba(var(--accent-rgb), 0.12), var(--surface) 60%);
+    }
+
+    .anim-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .anim-name {
+      font-weight: 600;
+      font-size: 0.94rem;
+    }
+
+    .anim-desc {
+      color: var(--text-dim);
+      font-size: 0.78rem;
+      line-height: 1.4;
+    }
+
+    .badge {
+      font-family: var(--mono);
+      font-size: 0.62rem;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .badge-free {
+      background: rgba(0, 230, 118, 0.12);
+      color: var(--emerald);
+      border: 1px solid rgba(0, 230, 118, 0.3);
+    }
+
+    .badge-touch {
+      background: rgba(var(--accent-rgb), 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(var(--accent-rgb), 0.32);
+    }
+
+    .badge-pro {
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text-muted);
+      border: 1px solid var(--border-strong);
+    }
+
+    /* Pricing / Unlock Banner */
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .price-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .price-card.highlight {
+      border-color: rgba(var(--accent-rgb), 0.55);
+      background: linear-gradient(180deg, rgba(var(--accent-rgb), 0.12) 0%, var(--surface) 70%);
+      box-shadow: 0 0 40px rgba(var(--accent-rgb), 0.12);
+    }
+
+    .price-card h3 {
+      margin: 0;
+      font-size: 1.18rem;
+    }
+
+    .price-tag {
+      font-size: 1.65rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+
+    .price-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .price-list li {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .check-dot {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    /* Bottom CTA */
+    .cta-banner {
+      background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.16) 0%, rgba(10, 12, 16, 0.95) 55%);
+      border: 1px solid rgba(var(--accent-rgb), 0.3);
+      border-radius: 28px;
+      padding: 48px 36px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .cta-banner h2 {
+      max-width: 560px;
+      margin: 0;
+    }
+
+    .cta-banner p {
+      margin: 0;
+      max-width: 520px;
+      color: var(--text-muted);
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 36px 0 48px;
+      margin-top: 24px;
+      color: var(--text-dim);
+      font-size: 0.85rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .footer-links a:hover {
+      color: var(--text);
+    }
+
+    /* Optional Roaming Pixel Cat Canvas */
+    #roamCanvas {
+      position: fixed;
+      left: 0;
+      bottom: 0;
+      width: 100vw;
+      height: 112px;
+      pointer-events: none;
+      z-index: 60;
+      display: none;
+      image-rendering: pixelated;
+    }
+
+    #roamCanvas.active {
+      display: block;
+    }
+
+    #roamCatHitbox {
+      position: fixed;
+      width: 72px;
+      height: 60px;
+      bottom: 0;
+      left: 0;
+      z-index: 61;
+      display: none;
+      cursor: pointer;
+      background: transparent;
+      border: 0;
+      padding: 0;
+    }
+
+    #roamCatHitbox.active {
+      display: block;
+    }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .hero {
+        grid-template-columns: 1fr;
+        text-align: center;
+        padding-top: 40px;
+      }
+      .hero-copy p {
+        margin-left: auto;
+        margin-right: auto;
+      }
+      .hero-cta-row,
+      .hero-meta {
+        justify-content: center;
+      }
+      .bento {
+        grid-template-columns: 1fr 1fr;
+      }
+      .card-wide {
+        grid-column: span 2;
+      }
+      .insights-panel {
+        grid-template-columns: 1fr;
+      }
+      .pricing-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .nav-links {
+        display: none;
+      }
+      .bento {
+        grid-template-columns: 1fr;
+      }
+      .card-wide {
+        grid-column: span 1;
+      }
+      .cta-banner {
+        padding: 36px 20px;
+      }
+      .phone-frame {
+        max-width: 300px;
+      }
+    }
+  </style>
+</head>
+<body id="top">
+  <div class="ambient-glow" aria-hidden="true"></div>
+
+  <!-- Optional Full-Page Roaming Pixel Cat -->
+  <canvas id="roamCanvas" aria-hidden="true"></canvas>
+  <button id="roamCatHitbox" type="button" aria-label="Pet the roaming pixel cat"></button>
+
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#">
+        <svg class="brand-icon" viewBox="0 0 86 86" fill="none" aria-hidden="true">
+          <g transform="translate(-7,-7)">
+            <path d="M 50,10 A 40,40 0 0,1 50,90 A 40,40 0 0,1 50,10 Z" stroke="currentColor" stroke-width="7" stroke-linecap="round" />
+            <path d="M 54,23 L 35,50 L 49,50 L 42,77 L 65,45 L 51,45 Z" fill="currentColor" stroke="currentColor" stroke-width="5" stroke-linejoin="round" />
+          </g>
+        </svg>
+        <span>True Amps</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#features">Features</a>
+        <a href="#insights">Insights</a>
+        <a href="#animations">Animations</a>
+        <a href="#pricing">Pro</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button id="navRoamBtn" class="btn btn-ghost btn-sm" type="button" title="Let Pixel Cat walk across the webpage">
+          🐾 Free the Cat
+        </button>
+        <a class="btn btn-primary btn-sm" href="https://play.google.com/store/apps/details?id=com.newgen.trueamps" target="_blank" rel="noopener">
+          Get on Play
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero + Live Pixel Cat AOD Simulator -->
+    <section class="container hero">
+      <div class="hero-copy">
+        <div class="eyebrow">
+          <span class="eyebrow-dot"></span>
+          <span>Android AOD</span>
+        </div>
+
+        <h1>
+          Charge in style.<br />
+          Know every <span class="accent-text">watt</span>.
+        </h1>
+
+        <p>
+          True Amps turns your Android charging screen into a pure-black AMOLED
+          Always-On Display with live wattage telemetry, 21 charging animations,
+          Charger Grader insights, and an interactive Pixel Cat right on your lockscreen.
+        </p>
+
+        <div class="hero-cta-row">
+          <a class="btn btn-primary" href="https://play.google.com/store/apps/details?id=com.newgen.trueamps" target="_blank" rel="noopener">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M3.609 1.814L13.792 12 3.61 22.186a1.99 1.99 0 0 1-.61-1.43V3.244c0-.55.224-1.06.609-1.43zM14.85 13.06l2.318 2.318-11.24 6.462L14.85 13.06zm3.332-2.062l2.33 1.34a1.2 1.2 0 0 1 0 2.08l-2.33 1.34L15.9 13l2.282-2.002zM5.928 2.16l11.24 6.462-2.318 2.318-8.922-8.78z"/>
+            </svg>
+            Download on Google Play
+          </a>
+          <button id="heroRoamBtn" class="btn btn-ghost" type="button">
+            Release Pixel Cat on Page
+          </button>
+        </div>
+
+        <div class="hero-meta">
+          <span><strong>21</strong> Animations</span>
+          <span><strong>24</strong> Languages</span>
+          <span><strong>Android 7.0+</strong> Ready</span>
+          <span><strong>Zero</strong> Subscriptions</span>
+        </div>
+      </div>
+
+      <!-- Interactive Pixel Cat Phone Preview -->
+      <div class="aod-stage">
+        <div class="phone-frame" id="phoneFrame" aria-label="Interactive True Amps Pixel Cat charging screen demo">
+          <div class="phone-notch" aria-hidden="true"></div>
+          <canvas id="catCanvas" class="aod-canvas"></canvas>
+
+          <div class="aod-hud-top">
+            <div class="aod-clock" id="aodClock">21:16</div>
+            <div class="aod-date-weather">
+              <span id="aodDate">Thu, Dec 24</span>
+              <span>&bull;</span>
+              <span>21&deg;C Clear</span>
+            </div>
+          </div>
+
+          <div class="aod-pet-toast" id="petToast">Purr! +1 heart</div>
+
+          <div class="aod-center-readout">
+            <svg class="aod-bolt" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M13 2L4.5 13.5H11L10 22L19.5 10.5H13L13 2Z" />
+            </svg>
+            <div class="aod-pct" id="aodPct">68<span>%</span></div>
+            <div class="aod-watts" id="aodWatts">28.4 W</div>
+          </div>
+
+          <div class="aod-hud-bottom">
+            <div class="aod-telemetry-row">
+              <div class="aod-telemetry-item">VOLT<strong id="hudVolt">9.1V</strong></div>
+              <div class="aod-telemetry-item">CURR<strong id="hudCurr">3120mA</strong></div>
+              <div class="aod-telemetry-item">TEMP<strong id="hudTemp">33.2&deg;C</strong></div>
+              <div class="aod-telemetry-item">ETA<strong id="hudEta">26m</strong></div>
+            </div>
+            <div class="aod-interactive-pill">
+              <span>TAP CAT OR THROW YARN</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sim-controls">
+          <div class="sim-btn-row">
+            <button id="btnThrowYarn" class="btn btn-ghost btn-sm" type="button">Throw Yarn</button>
+            <button id="btnPetCat" class="btn btn-ghost btn-sm" type="button">Pet Cat</button>
+            <button id="btnSleepCat" class="btn btn-ghost btn-sm" type="button">Nap</button>
+            <button id="btnAmbient" class="btn btn-ghost btn-sm" type="button">AOD Dim</button>
+          </div>
+
+          <div class="sim-slider-row">
+            <label for="batterySlider">BATTERY</label>
+            <input id="batterySlider" type="range" min="0" max="100" value="68" />
+            <span class="sim-slider-val" id="batterySliderVal">68%</span>
+          </div>
+
+          <div class="swatch-row">
+            <div class="swatches" role="group" aria-label="Accent color theme">
+              <button class="swatch active" type="button" data-color="#2196f3" style="background:#2196f3" aria-label="Electric Blue"></button>
+              <button class="swatch" type="button" data-color="#00d4ff" style="background:#00d4ff" aria-label="Electric Cyan"></button>
+              <button class="swatch" type="button" data-color="#00e676" style="background:#00e676" aria-label="Emerald"></button>
+              <button class="swatch" type="button" data-color="#bf5af2" style="background:#bf5af2" aria-label="Electric Violet"></button>
+              <button class="swatch" type="button" data-color="#ff9500" style="background:#ff9500" aria-label="Amber Orange"></button>
+              <button class="swatch" type="button" data-color="#ff3b30" style="background:#ff3b30" aria-label="Crimson"></button>
+              <button id="btnDynamicMode" class="btn btn-ghost btn-sm" type="button" style="padding:3px 9px;font-size:0.68rem;">Auto</button>
+            </div>
+            <div class="pet-stats">
+              <span>Pets <b id="statPets">0</b></span>
+              <span>Hits <b id="statHits">0</b></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bento Features -->
+    <section id="features" class="container">
+      <div class="section-head">
+        <div class="section-kicker">Features</div>
+        <h2>Built for OLED clarity and real battery science.</h2>
+        <p>Everything stays sharp on pure black pixels, auto-dims cleanly at night, and protects your battery over thousands of charge cycles.</p>
+      </div>
+
+      <div class="bento">
+        <article class="card card-wide">
+          <div class="card-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>
+          </div>
+          <h3>Live Charging HUD &amp; Dynamic Color</h3>
+          <p>See live voltage, current (mA), wattage, battery temperature, charge mode, and ETA until full. Details fade gently after 30 seconds of inactivity — tap the percentage to restore. Dynamic color shifts automatically by battery level or charging speed.</p>
+          <div class="pill-row">
+            <span class="chip">Voltage &amp; Current</span>
+            <span class="chip">Wattage Curve</span>
+            <span class="chip">Burn-in Shift</span>
+            <span class="chip">Adaptive Brightness</span>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <h3>Smart Battery Alerts</h3>
+          <p>Set a Charge Target Alarm (like 80%) and an Overheating Warning (like 43&deg;C) so you can unplug before heat wears out your cell.</p>
+          <div class="pill-row">
+            <span class="chip">80% Alarm</span>
+            <span class="chip">Thermal Guard</span>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          </div>
+          <h3>Notifications &amp; Direct Reply</h3>
+          <p>View incoming notification cards right on the charging screen, swipe between chats, reply inline, block noisy apps, and lock previews with PIN or fingerprint.</p>
+          <div class="pill-row">
+            <span class="chip">Biometric Lock</span>
+            <span class="chip">App Blocklist</span>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          </div>
+          <h3>Weather &amp; Media Controls</h3>
+          <p>Check local temperature (GPS or manual city, &deg;C/&deg;F) and play, pause, or skip tracks without waking your phone.</p>
+          <div class="pill-row">
+            <span class="chip">Live Track Info</span>
+            <span class="chip">Open-Meteo</span>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          </div>
+          <h3>Widgets, Fonts &amp; 24 Languages</h3>
+          <p>Control True Amps from your home screen or Quick Settings tile, monitor live charging curves in a widget, and choose from 10 font styles.</p>
+          <div class="pill-row">
+            <span class="chip">10 Fonts</span>
+            <span class="chip">QS Tile</span>
+            <span class="chip">24 Locales</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Interactive Charger Insights Preview -->
+    <section id="insights" class="container">
+      <div class="section-head">
+        <div class="section-kicker">Charging Insights</div>
+        <h2>Test and grade every charger and cable you own.</h2>
+        <p>Tap a preset below to preview how True Amps tracks wattage curves, detects thermal throttling, and scores each charger side by side — with CSV export.</p>
+      </div>
+
+      <div class="insights-panel">
+        <div>
+          <div class="charger-tabs" role="tablist" aria-label="Sample chargers">
+            <button class="btn btn-ghost btn-sm btn-pill-active" type="button" data-charger="pd">Anker 65W PD</button>
+            <button class="btn btn-ghost btn-sm" type="button" data-charger="car">Car Charger 18W</button>
+            <button class="btn btn-ghost btn-sm" type="button" data-charger="wireless">Wireless Pad 15W</button>
+          </div>
+
+          <div class="chart-box">
+            <div class="chart-header">
+              <span class="chart-title" id="chartTitle">Wattage Curve &bull; Anker 65W PD</span>
+              <span class="chart-live" id="chartPeak">42.6 W peak</span>
+            </div>
+            <svg class="curve-svg" id="curveSvg" viewBox="0 0 560 160" preserveAspectRatio="none" aria-label="Sample charging wattage curve">
+              <defs>
+                <linearGradient id="curveGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop id="gradStopTop" offset="0%" stop-color="#2196f3" stop-opacity="0.38" />
+                  <stop id="gradStopBot" offset="100%" stop-color="#2196f3" stop-opacity="0" />
+                </linearGradient>
+              </defs>
+              <g stroke="rgba(255,255,255,0.06)" stroke-width="1">
+                <line x1="0" y1="30" x2="560" y2="30" />
+                <line x1="0" y1="75" x2="560" y2="75" />
+                <line x1="0" y1="120" x2="560" y2="120" />
+              </g>
+              <path id="curveArea" fill="url(#curveGrad)" d="" />
+              <path id="curveLine" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="score-card">
+          <div class="score-top">
+            <div>
+              <div class="score-label">Charger Score</div>
+              <div class="score-grade" id="scoreGrade">A+</div>
+            </div>
+            <div style="text-align:right">
+              <div class="score-label">Rating</div>
+              <div id="scoreRating" style="font-weight:700;font-size:1.05rem;">Excellent</div>
+            </div>
+          </div>
+
+          <div class="stat-grid">
+            <div class="stat-tile"><small>AVG POWER</small><strong id="statAvg">34.2 W</strong></div>
+            <div class="stat-tile"><small>MAX TEMP</small><strong id="statTemp">36.4&deg;C</strong></div>
+            <div class="stat-tile"><small>STABILITY</small><strong id="statStab">96%</strong></div>
+            <div class="stat-tile"><small>EST. 20&ndash;80%</small><strong id="statEta">29 min</strong></div>
+          </div>
+
+          <div class="pillar-bar">
+            <div class="pillar-row">
+              <span>Thermal Safety</span>
+              <div class="bar-track"><div class="bar-fill" id="barThermal" style="width:94%"></div></div>
+              <span id="valThermal">94</span>
+            </div>
+            <div class="pillar-row">
+              <span>Charge Range</span>
+              <div class="bar-track"><div class="bar-fill" id="barRange" style="width:90%"></div></div>
+              <span id="valRange">90</span>
+            </div>
+            <div class="pillar-row">
+              <span>Gentle Habits</span>
+              <div class="bar-track"><div class="bar-fill" id="barHabits" style="width:88%"></div></div>
+              <span id="valHabits">88</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- All 21 Animations Showcase -->
+    <section id="animations" class="container">
+      <div class="section-head">
+        <div class="section-kicker">Animation Library</div>
+        <h2>21 charging styles — including 8 interactive toys &amp; pets.</h2>
+        <p>From hypnotic cosmic vortices to playable pixel worlds right on your lockscreen. Every Pro style can be tried free for 24 hours or unlocked forever.</p>
+      </div>
+
+      <div class="filter-row" role="group" aria-label="Filter animations">
+        <button class="btn btn-ghost btn-sm btn-pill-active" type="button" data-filter="all">All (21)</button>
+        <button class="btn btn-ghost btn-sm" type="button" data-filter="free">Free (2)</button>
+        <button class="btn btn-ghost btn-sm" type="button" data-filter="interactive">Interactive (8)</button>
+        <button class="btn btn-ghost btn-sm" type="button" data-filter="ambient">Pro Ambient (11)</button>
+      </div>
+
+      <div class="anim-grid" id="animGrid"></div>
+    </section>
+
+    <!-- Fair Pricing -->
+    <section id="pricing" class="container">
+      <div class="section-head">
+        <div class="section-kicker">Honest Access</div>
+        <h2>Try everything free. Pay once if you love it.</h2>
+        <p>No recurring subscriptions or surprise renewals. Unlock individual features for 24 hours or go Lifetime Pro once.</p>
+      </div>
+
+      <div class="pricing-grid">
+        <article class="price-card">
+          <h3>Free Forever</h3>
+          <div class="price-tag">$0</div>
+          <ul class="price-list">
+            <li><span class="check-dot">&#10003;</span> Always-On Charging HUD</li>
+            <li><span class="check-dot">&#10003;</span> Neon Flow &amp; Cyber Matrix</li>
+            <li><span class="check-dot">&#10003;</span> Battery telemetry &amp; ETA</li>
+            <li><span class="check-dot">&#10003;</span> Charge target &amp; heat alerts</li>
+            <li><span class="check-dot">&#10003;</span> AOD Schedule &amp; widgets</li>
+          </ul>
+        </article>
+
+        <article class="price-card">
+          <h3>24H Passes</h3>
+          <div class="price-tag">Optional</div>
+          <ul class="price-list">
+            <li><span class="check-dot">&#10003;</span> Unlock any Pro animation for 24H</li>
+            <li><span class="check-dot">&#10003;</span> Try Charging Insights for 24H</li>
+            <li><span class="check-dot">&#10003;</span> Try Weather &amp; Media Controls</li>
+            <li><span class="check-dot">&#10003;</span> Try Advanced Notifications</li>
+            <li><span class="check-dot">&#10003;</span> Zero commitment needed</li>
+          </ul>
+        </article>
+
+        <article class="price-card highlight">
+          <h3>Lifetime Pro</h3>
+          <div class="price-tag">One-Time</div>
+          <ul class="price-list">
+            <li><span class="check-dot">&#10003;</span> All 21 charging animations forever</li>
+            <li><span class="check-dot">&#10003;</span> Full Charging Insights &amp; CSV export</li>
+            <li><span class="check-dot">&#10003;</span> Weather, Media &amp; Direct Reply</li>
+            <li><span class="check-dot">&#10003;</span> PIN &amp; fingerprint preview lock</li>
+            <li><span class="check-dot">&#10003;</span> 100% ad-free forever</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- Bottom CTA -->
+    <section class="container">
+      <div class="cta-banner">
+        <h2>Give your phone a better charging screen.</h2>
+        <p>Install True Amps on Android 7.0+ and try the full Pixel Cat, live wattage curve, and AMOLED Always-On Display yourself.</p>
+        <div class="hero-cta-row" style="margin-bottom:0;justify-content:center;">
+          <a class="btn btn-primary" href="https://play.google.com/store/apps/details?id=com.newgen.trueamps" target="_blank" rel="noopener">
+            Get True Amps on Google Play
+          </a>
+          <a class="btn btn-ghost" href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">
+            Back to Pixel Cat
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>&copy; <span id="year">2026</span> True Amps &middot; Made for Android AMOLED displays.</div>
+      <div class="footer-links">
+        <a href="#features">Features</a>
+        <a href="#insights">Insights</a>
+        <a href="#animations">Animations</a>
+        <a href="https://play.google.com/store/apps/details?id=com.newgen.trueamps" target="_blank" rel="noopener">Google Play</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      "use strict";
+
+      // =====================================================================
+      // 1. AUTHENTIC PIXEL CAT SPRITE MATRICES (from ChargingAnimation.kt)
+      //    0: Empty | 1: Primary Fur | 2: White Fluff/Paws | 3: Pink | 4: Pupils
+      // =====================================================================
+      const CAT_SIDE_STAND = [
+        [0,0,0,0,0,0,0,1,0,0,1,0],
+        [0,0,0,0,0,0,1,3,1,0,1,3],
+        [0,0,1,1,1,1,1,1,1,1,1,1],
+        [0,1,1,1,1,1,1,1,1,4,2,1],
+        [1,1,1,1,1,1,1,2,2,3,2,0],
+        [0,1,1,1,1,1,1,2,2,2,0,0],
+        [0,1,0,1,0,0,1,0,1,0,0,0],
+        [0,2,0,2,0,0,2,0,2,0,0,0]
+      ];
+      const CAT_SIDE_RUN1 = [
+        [0,0,0,0,0,0,0,1,0,0,1,0],
+        [0,0,0,0,0,0,1,3,1,0,1,3],
+        [0,0,1,1,1,1,1,1,1,1,1,1],
+        [0,1,1,1,1,1,1,1,1,4,2,1],
+        [1,1,1,1,1,1,1,2,2,3,2,0],
+        [0,1,1,1,1,1,1,2,2,2,0,0],
+        [1,0,0,0,1,0,0,0,1,0,1,0],
+        [2,0,0,0,2,0,0,0,0,2,0,2]
+      ];
+      const CAT_SIDE_RUN2 = [
+        [0,0,0,0,0,0,0,1,0,0,1,0],
+        [0,0,0,0,0,0,1,3,1,0,1,3],
+        [0,0,1,1,1,1,1,1,1,1,1,1],
+        [0,1,1,1,1,1,1,1,1,4,2,1],
+        [1,1,1,1,1,1,1,2,2,3,2,0],
+        [0,1,1,1,1,1,1,2,2,2,0,0],
+        [0,1,0,1,0,1,0,1,0,0,0,0],
+        [0,2,0,2,0,2,0,2,0,0,0,0]
+      ];
+      const CAT_SIDE_RUN3 = [
+        [0,0,0,0,0,0,0,1,0,0,1,0],
+        [0,0,0,0,0,0,1,3,1,0,1,3],
+        [0,0,1,1,1,1,1,1,1,1,1,1],
+        [0,1,1,1,1,1,1,1,1,4,2,1],
+        [0,1,1,1,1,1,1,2,2,3,2,0],
+        [0,0,1,1,1,1,2,2,2,0,0,0],
+        [0,0,0,1,1,1,1,0,0,0,0,0],
+        [0,0,2,0,0,2,0,0,0,0,0,0]
+      ];
+      const CAT_SIDE_RUN4 = [
+        [0,0,0,0,0,0,0,1,0,0,1,0],
+        [0,0,0,0,0,0,1,3,1,0,1,3],
+        [0,0,1,1,1,1,1,1,1,1,1,1],
+        [0,1,1,1,1,1,1,1,1,4,2,1],
+        [1,1,1,1,1,1,1,2,2,3,2,0],
+        [0,1,1,1,1,1,1,2,2,2,0,0],
+        [0,0,1,0,0,1,0,0,1,0,0,0],
+        [0,0,2,0,0,2,0,0,2,0,0,0]
+      ];
+      const CAT_SIDE_SWIPE = [
+        [0,0,0,0,0,0,0,1,0,0,1,0],
+        [0,0,0,0,0,0,1,3,1,0,1,3],
+        [0,0,1,1,1,1,1,1,1,1,1,1],
+        [0,1,1,1,1,1,1,1,1,4,2,1],
+        [1,1,1,1,1,1,1,2,2,3,2,2],
+        [0,1,1,1,1,1,1,2,2,2,0,0],
+        [0,1,0,1,0,0,1,0,0,0,0,0],
+        [0,2,0,2,0,0,2,0,0,0,0,0]
+      ];
+      const CAT_TOP_WALK1 = [
+        [1,3,0,0,0,0,3,1],
+        [0,1,1,1,1,1,1,0],
+        [2,1,1,1,1,1,1,0],
+        [0,1,1,1,1,1,1,2],
+        [0,1,1,1,1,1,1,0],
+        [2,1,1,1,1,1,1,0],
+        [0,0,0,1,1,0,0,0]
+      ];
+      const CAT_TOP_WALK2 = [
+        [1,3,0,0,0,0,3,1],
+        [0,1,1,1,1,1,1,0],
+        [0,1,1,1,1,1,1,2],
+        [2,1,1,1,1,1,1,0],
+        [0,1,1,1,1,1,1,0],
+        [0,1,1,1,1,1,1,2],
+        [0,0,0,1,1,0,0,0]
+      ];
+      const CAT_FRONT_WALK1 = [
+        [1,0,0,0,0,0,0,1],
+        [1,3,1,0,0,1,3,1],
+        [1,1,1,1,1,1,1,1],
+        [1,4,2,1,1,2,4,1],
+        [2,1,2,3,3,2,1,2],
+        [0,2,2,2,2,2,2,0],
+        [2,1,0,0,0,0,1,0],
+        [0,0,0,2,2,0,0,2]
+      ];
+      const CAT_FRONT_WALK2 = [
+        [1,0,0,0,0,0,0,1],
+        [1,3,1,0,0,1,3,1],
+        [1,1,1,1,1,1,1,1],
+        [1,4,2,1,1,2,4,1],
+        [2,1,2,3,3,2,1,2],
+        [0,2,2,2,2,2,2,0],
+        [0,1,0,0,0,0,1,2],
+        [2,0,0,2,2,0,0,0]
+      ];
+      const CAT_SPRITE_SLEEP = [
+        [0,0,0,0,0,0,0,0,0,0,0,0],
+        [0,0,0,0,0,0,0,1,0,0,1,0],
+        [0,0,0,0,0,0,1,3,1,0,1,3],
+        [0,0,0,1,1,1,1,1,1,1,1,0],
+        [0,0,1,1,1,1,1,1,4,4,1,0],
+        [0,1,1,1,1,1,1,2,2,3,0,0],
+        [0,1,1,1,1,1,2,2,2,0,0,0],
+        [0,0,2,2,0,0,2,2,0,0,0,0]
+      ];
+
+      // =====================================================================
+      // 2. COLOR & THEME HELPERS (DynamicColorUtils port)
+      // =====================================================================
+      const state = {
+        accentHex: "#2196f3",
+        manualHex: "#2196f3",
+        dynamicBatteryMode: false,
+        batteryPct: 68,
+        isAmbient: false,
+        pets: 0,
+        hits: 0,
+        roamEnabled: false
+      };
+
+      function hexToRgb(hex) {
+        const clean = hex.replace("#", "");
+        const n = parseInt(clean, 16);
+        return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+      }
+
+      function rgbToHex(r, g, b) {
+        const toHex = (v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0");
+        return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+      }
+
+      function lerpHex(hexA, hexB, t) {
+        const k = Math.max(0, Math.min(1, t));
+        const a = hexToRgb(hexA);
+        const b = hexToRgb(hexB);
+        return rgbToHex(
+          a.r + (b.r - a.r) * k,
+          a.g + (b.g - a.g) * k,
+          a.b + (b.b - a.b) * k
+        );
+      }
+
+      function rgba(hex, alpha) {
+        const { r, g, b } = hexToRgb(hex);
+        return `rgba(${r},${g},${b},${alpha})`;
+      }
+
+      function resolveBatteryColor(pct) {
+        if (pct >= 85) return "#00e676";
+        const clamped = Math.max(0, Math.min(85, pct));
+        if (clamped <= 20) return lerpHex("#ff3b30", "#ff9500", clamped / 20);
+        if (clamped <= 50) return lerpHex("#ff9500", "#00d4ff", (clamped - 20) / 30);
+        return lerpHex("#00d4ff", "#00e676", (clamped - 50) / 35);
+      }
+
+      function applyAccent(hex) {
+        state.accentHex = hex;
+        const { r, g, b } = hexToRgb(hex);
+        const root = document.documentElement.style;
+        root.setProperty("--accent", hex);
+        root.setProperty("--accent-rgb", `${r}, ${g}, ${b}`);
+        const topStop = document.getElementById("gradStopTop");
+        const botStop = document.getElementById("gradStopBot");
+        if (topStop && botStop) {
+          topStop.setAttribute("stop-color", hex);
+          botStop.setAttribute("stop-color", hex);
+        }
+      }
+
+      function updateBatteryReadout(pct) {
+        state.batteryPct = pct;
+        document.getElementById("batterySliderVal").textContent = `${pct}%`;
+        document.getElementById("aodPct").innerHTML = `${pct}<span>%</span>`;
+
+        // Realistic simulated charging telemetry curve
+        const watts = pct >= 99 ? 1.8 : pct >= 85 ? 8.5 + (100 - pct) * 0.45 : pct >= 60 ? 22 + (85 - pct) * 0.42 : 34.5 - Math.abs(pct - 25) * 0.12;
+        const volt = 8.4 + Math.min(1.4, (watts / 38) * 1.1);
+        const currMa = Math.round((watts / volt) * 1000);
+        const temp = 29.5 + (watts / 38) * 6.8;
+        const eta = pct >= 100 ? "FULL" : `${Math.max(1, Math.round((100 - pct) * 0.82))}m`;
+
+        document.getElementById("aodWatts").textContent = `${watts.toFixed(1)} W`;
+        document.getElementById("hudVolt").textContent = `${volt.toFixed(1)}V`;
+        document.getElementById("hudCurr").textContent = `${currMa}mA`;
+        document.getElementById("hudTemp").innerHTML = `${temp.toFixed(1)}&deg;C`;
+        document.getElementById("hudEta").textContent = eta;
+
+        if (state.dynamicBatteryMode) {
+          applyAccent(resolveBatteryColor(pct));
+        }
+      }
+
+      // Live Clock
+      function updateClock() {
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, "0");
+        const mm = String(now.getMinutes()).padStart(2, "0");
+        document.getElementById("aodClock").textContent = `${hh}:${mm}`;
+        document.getElementById("aodDate").textContent = now.toLocaleDateString(undefined, {
+          weekday: "short",
+          month: "short",
+          day: "numeric"
+        });
+        document.getElementById("year").textContent = now.getFullYear();
+      }
+      updateClock();
+      setInterval(updateClock, 15000);
+
+      // =====================================================================
+      // 3. SHARED SPRITE RENDERER
+      // =====================================================================
+      function drawCatSprite(ctx, sprite, centerX, topY, pixelUnit, flipH, colorHex, isBlinking, isSleeping) {
+        const rows = sprite.length;
+        const cols = sprite[0].length;
+        const originX = centerX - (cols * pixelUnit) * 0.5;
+        const drawSz = pixelUnit * 0.94;
+        const pinkAccent = "#ff8da1";
+        const darkPupil = "#1e1e24";
+
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const mappedC = flipH ? cols - 1 - c : c;
+            const pxType = sprite[r][mappedC];
+            if (pxType === 0) continue;
+
+            const isEye = r === 3 && mappedC >= 9 && mappedC <= 10;
+            if (isEye && isBlinking && !isSleeping) continue;
+
+            if (pxType === 1) ctx.fillStyle = colorHex;
+            else if (pxType === 2) ctx.fillStyle = "#ffffff";
+            else if (pxType === 3) ctx.fillStyle = pinkAccent;
+            else if (pxType === 4) ctx.fillStyle = darkPupil;
+            else ctx.fillStyle = colorHex;
+
+            ctx.fillRect(originX + c * pixelUnit, topY + r * pixelUnit, drawSz, drawSz);
+          }
+        }
+      }
+
+      function drawCurvedTail(ctx, centerX, originY, pixelUnit, viewDir, elapsed, colorHex) {
+        const tailDir = viewDir === "SIDE_RIGHT" ? -1 : 1;
+        const baseX = centerX + tailDir * pixelUnit * 4.2;
+        const baseY = originY + pixelUnit * 3.8;
+        const whip = Math.sin(elapsed * 0.012) * (pixelUnit * 1.8);
+        ctx.fillStyle = colorHex;
+        for (let t = 0; t <= 4; t++) {
+          const curlX = t * t * 0.12 * tailDir;
+          const tx = baseX + tailDir * t * pixelUnit * 0.75 + curlX + whip * (t / 4);
+          const ty = baseY - t * pixelUnit * 1.0;
+          ctx.fillRect(tx, ty, pixelUnit * 0.92, pixelUnit * 0.92);
+        }
+      }
+
+      function drawHeart(ctx, x, y, pixelUnit, alpha) {
+        const s = pixelUnit * 0.65;
+        ctx.fillStyle = `rgba(255, 51, 102, ${alpha})`;
+        ctx.fillRect(x - s, y - s, s, s);
+        ctx.fillRect(x + s, y - s, s, s);
+        ctx.fillRect(x, y, s, s);
+        ctx.fillRect(x - s * 0.5, y + s, s, s);
+      }
+
+      function drawZzz(ctx, x, y, pixelUnit, alpha, isAmbient) {
+        const s = pixelUnit * 0.5;
+        ctx.fillStyle = `rgba(255,255,255,${alpha * (isAmbient ? 0.6 : 0.85)})`;
+        ctx.fillRect(x, y, s * 2, s * 0.5);
+        ctx.fillRect(x + s * 0.7, y + s * 0.5, s * 0.6, s * 0.5);
+        ctx.fillRect(x, y + s, s * 2, s * 0.5);
+      }
+
+      // Toast helper
+      const toastEl = document.getElementById("petToast");
+      let toastTimer = null;
+      const petMessages = ["Purr! +1 heart", "Mrrp!", "Happy jump!", "Meow! ♥", "Blep!"];
+      function showPetToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1350);
+      }
+
+      // =====================================================================
+      // 4. PHONE AOD PIXEL CAT ENGINE
+      // =====================================================================
+      const canvas = document.getElementById("catCanvas");
+      const ctx = canvas.getContext("2d");
+      const phoneFrame = document.getElementById("phoneFrame");
+
+      const SIM = {
+        w: 344,
+        h: 626,
+        dpr: 1,
+        initialized: false,
+        elapsed: 0,
+        lastTs: -1,
+        lastDrawTs: 0,
+        animatedBattery: state.batteryPct,
+        cat: {
+          x: 0, y: 0, vx: 0, vy: 0,
+          jumpY: 0, jumpVy: 0,
+          viewDir: "SIDE_RIGHT",
+          state: "RUNNING",
+          stateTimer: 0,
+          idlePatienceTimer: 900,
+          energyTimer: 12000,
+          blinkTimer: 2400,
+          isBlinking: false,
+          pawSwipeProgress: 0
+        },
+        yarn: {
+          x: 0, y: 0, vx: 0, vy: 0,
+          trailX: new Array(8).fill(0),
+          trailY: new Array(8).fill(0),
+          trailIndex: 0
+        },
+        kinetic: { hitPulse: 0, hitAngle: 0 },
+        particles: Array.from({ length: 42 }, () => ({
+          x: 0, y: 0, vx: 0, vy: 0, alpha: 0,
+          kind: "dot", alive: false
+        }))
+      };
+
+      function resizePhoneCanvas() {
+        const rect = phoneFrame.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        SIM.w = Math.max(100, rect.width);
+        SIM.h = Math.max(160, rect.height);
+        SIM.dpr = dpr;
+        canvas.width = Math.round(SIM.w * dpr);
+        canvas.height = Math.round(SIM.h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        if (!SIM.initialized) {
+          SIM.cat.x = SIM.w * 0.24;
+          SIM.cat.y = SIM.h * 0.78;
+          SIM.yarn.x = SIM.w * 0.74;
+          SIM.yarn.y = SIM.h * 0.76;
+          for (let i = 0; i < 8; i++) {
+            SIM.yarn.trailX[i] = SIM.yarn.x;
+            SIM.yarn.trailY[i] = SIM.yarn.y;
+          }
+          SIM.initialized = true;
+        }
+      }
+
+      window.addEventListener("resize", resizePhoneCanvas);
+      resizePhoneCanvas();
+
+      function spawnParticle(x, y, vx, vy, kind) {
+        for (const p of SIM.particles) {
+          if (!p.alive) {
+            p.x = x; p.y = y; p.vx = vx; p.vy = vy;
+            p.alpha = 1; p.kind = kind; p.alive = true;
+            return;
+          }
+        }
+      }
+
+      function petPhoneCat() {
+        const baseDim = Math.min(SIM.w, SIM.h);
+        const pixelUnit = baseDim * 0.0128;
+        SIM.cat.state = "POUNCING";
+        SIM.cat.jumpVy = -pixelUnit * 0.65;
+        SIM.cat.stateTimer = 420;
+        SIM.cat.energyTimer = state.isAmbient ? 6000 : 12000;
+        for (let i = 0; i < 5; i++) {
+          spawnParticle(
+            SIM.cat.x + (Math.random() - 0.5) * 32,
+            SIM.cat.y - 16,
+            (Math.random() - 0.5) * 2.2,
+            -(1.4 + Math.random() * 1.8),
+            "heart"
+          );
+        }
+        state.pets++;
+        document.getElementById("statPets").textContent = state.pets;
+        showPetToast(petMessages[Math.floor(Math.random() * petMessages.length)]);
+      }
+
+      function throwYarnToward(tx, ty) {
+        const baseDim = Math.min(SIM.w, SIM.h);
+        const pixelUnit = baseDim * 0.0128;
+        if (SIM.cat.state === "SLEEPING") SIM.cat.state = "RUNNING";
+        SIM.cat.energyTimer = state.isAmbient ? 6000 : 12000;
+        const dx = tx - SIM.yarn.x;
+        const dy = ty - SIM.yarn.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        const speed = pixelUnit * 1.45;
+        SIM.yarn.vx = (dx / dist) * speed;
+        SIM.yarn.vy = (dy / dist) * speed;
+        SIM.cat.state = "RUNNING";
+      }
+
+      canvas.addEventListener("pointerdown", (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const tx = e.clientX - rect.left;
+        const ty = e.clientY - rect.top;
+        const distToCat = Math.hypot(tx - SIM.cat.x, ty - (SIM.cat.y + SIM.cat.jumpY + 14));
+        if (distToCat < 54) {
+          petPhoneCat();
+        } else {
+          throwYarnToward(tx, ty);
+        }
+      });
+
+      function stepPhoneSim(dtMs) {
+        const { w, h, cat, yarn, kinetic, particles } = SIM;
+        const deltaFactor = dtMs / 33.3333;
+        const baseDim = Math.min(w, h);
+        const cx = w * 0.5;
+        const cy = h * 0.5;
+        const coreRadius = baseDim * 0.255;
+        const pixelUnit = baseDim * 0.0128;
+        const margin = pixelUnit * 5.2;
+        const minX = margin, maxX = Math.max(minX + 1, w - margin);
+        const minY = 98, maxY = Math.max(minY + 1, h - 84);
+
+        // Smooth battery spring interpolation
+        SIM.animatedBattery += (state.batteryPct - SIM.animatedBattery) * Math.min(1, deltaFactor * 0.14);
+
+        // 1. Yarn physics & orb ricochet
+        const drag = Math.pow(0.984, deltaFactor);
+        yarn.vx *= drag;
+        yarn.vy *= drag;
+        yarn.x += yarn.vx * deltaFactor;
+        yarn.y += yarn.vy * deltaFactor;
+
+        const yarnR = pixelUnit * 2.5;
+        if (yarn.x <= minX + yarnR) { yarn.x = minX + yarnR; yarn.vx = Math.abs(yarn.vx) * 0.82; }
+        else if (yarn.x >= maxX - yarnR) { yarn.x = maxX - yarnR; yarn.vx = -Math.abs(yarn.vx) * 0.82; }
+        if (yarn.y <= minY + yarnR) { yarn.y = minY + yarnR; yarn.vy = Math.abs(yarn.vy) * 0.82; }
+        else if (yarn.y >= maxY - yarnR) { yarn.y = maxY - yarnR; yarn.vy = -Math.abs(yarn.vy) * 0.82; }
+
+        const dyc = Math.hypot(yarn.x - cx, yarn.y - cy) || 0.01;
+        const minOrbYarn = coreRadius + yarnR + pixelUnit * 1.1;
+        if (dyc < minOrbYarn) {
+          const nx = (yarn.x - cx) / dyc;
+          const ny = (yarn.y - cy) / dyc;
+          yarn.x = cx + nx * minOrbYarn;
+          yarn.y = cy + ny * minOrbYarn;
+          const speed = Math.hypot(yarn.vx, yarn.vy);
+          const dot = yarn.vx * nx + yarn.vy * ny;
+          yarn.vx = (yarn.vx - 2 * dot * nx) * 0.86;
+          yarn.vy = (yarn.vy - 2 * dot * ny) * 0.86;
+
+          if (speed > 0.3) {
+            kinetic.hitPulse = 1.0;
+            kinetic.hitAngle = Math.atan2(ny, nx);
+            state.hits++;
+            document.getElementById("statHits").textContent = state.hits;
+            const sparkCount = state.isAmbient ? 3 : 6;
+            for (let i = 0; i < sparkCount; i++) {
+              const a = kinetic.hitAngle + (Math.random() - 0.5) * 1.6;
+              const sp = 2.4 + Math.random() * 3.8;
+              spawnParticle(yarn.x, yarn.y, Math.cos(a) * sp, Math.sin(a) * sp, "spark");
+            }
+          }
+        }
+
+        if (kinetic.hitPulse > 0) {
+          kinetic.hitPulse = Math.max(0, kinetic.hitPulse - 0.036 * deltaFactor);
+        }
+
+        yarn.trailX[yarn.trailIndex] = yarn.x;
+        yarn.trailY[yarn.trailIndex] = yarn.y;
+        yarn.trailIndex = (yarn.trailIndex + 1) % 8;
+
+        // 2. Cat AI & tangent steering around battery orb
+        const dxToY = yarn.x - cat.x;
+        const dyToY = yarn.y - cat.y;
+        const distToY = Math.hypot(dxToY, dyToY);
+        const dCatC = Math.hypot(cat.x - cx, cat.y - cy) || 0.01;
+        const outX = (cat.x - cx) / dCatC;
+        const outY = (cat.y - cy) / dCatC;
+        const avoidR = coreRadius + pixelUnit * 5.2;
+
+        if (cat.state === "SLEEPING") {
+          cat.stateTimer -= dtMs;
+          if (cat.stateTimer <= 0 || Math.abs(yarn.vx) + Math.abs(yarn.vy) > 0.9) {
+            cat.state = "RUNNING";
+            cat.energyTimer = state.isAmbient ? 6000 : 12000;
+          }
+        } else {
+          cat.blinkTimer -= dtMs;
+          if (cat.blinkTimer <= 0) {
+            cat.isBlinking = !cat.isBlinking;
+            cat.blinkTimer = cat.isBlinking ? 120 : 2400 + Math.random() * 2500;
+          }
+          cat.energyTimer -= dtMs;
+          if (cat.energyTimer <= 0 && Math.abs(yarn.vx) + Math.abs(yarn.vy) < 0.25 && cat.jumpY === 0) {
+            cat.state = "SLEEPING";
+            cat.stateTimer = state.isAmbient ? 8000 : 4500;
+          }
+        }
+
+        if (cat.jumpY < 0 || cat.jumpVy !== 0) {
+          cat.jumpY += cat.jumpVy * deltaFactor;
+          cat.jumpVy += pixelUnit * 0.052 * deltaFactor;
+          if (cat.jumpY >= 0) { cat.jumpY = 0; cat.jumpVy = 0; }
+        }
+
+        if (cat.state === "IDLE") {
+          cat.vx = 0; cat.vy = 0;
+          if (distToY > pixelUnit * 7.5 || Math.abs(yarn.vx) + Math.abs(yarn.vy) > 0.45) {
+            cat.state = "RUNNING";
+          } else {
+            cat.idlePatienceTimer -= dtMs;
+            if (cat.idlePatienceTimer <= 0) {
+              cat.idlePatienceTimer = 950 + Math.random() * 750;
+              cat.state = "BATTING";
+              cat.stateTimer = 260;
+              cat.pawSwipeProgress = 0;
+            }
+          }
+        } else if (cat.state === "RUNNING") {
+          const boost = Math.max(0.78, Math.min(1.22, SIM.animatedBattery / 100));
+          const spd = pixelUnit * (distToY > pixelUnit * 20 ? 0.56 : 0.4) * boost * (state.isAmbient ? 0.88 : 1);
+          let mx = dxToY / Math.max(1, distToY);
+          let my = dyToY / Math.max(1, distToY);
+
+          if (dCatC < avoidR + pixelUnit * 4.5) {
+            const intoOrb = mx * -outX + my * -outY;
+            if (intoOrb > -0.2 || dCatC < avoidR) {
+              const ccwX = -outY, ccwY = outX;
+              const cwX = outY, cwY = -outX;
+              const dotCCW = mx * ccwX + my * ccwY;
+              const dotCW = mx * cwX + my * cwY;
+              const preferCCW = Math.abs(dotCCW - dotCW) < 0.05 ? (outX * my - outY * mx >= 0) : dotCCW >= dotCW;
+              const tanX = preferCCW ? ccwX : cwX;
+              const tanY = preferCCW ? ccwY : cwY;
+              const blend = Math.max(0.45, Math.min(1, (avoidR + pixelUnit * 4.5 - dCatC) / (pixelUnit * 5.5)));
+              mx = mx * (1 - blend) + tanX * blend;
+              my = my * (1 - blend) + tanY * blend;
+              const inward = mx * -outX + my * -outY;
+              if (inward > 0) { mx += outX * inward; my += outY * inward; }
+              const mLen = Math.hypot(mx, my) || 1;
+              mx /= mLen; my /= mLen;
+            }
+          }
+
+          cat.vx = mx * spd;
+          cat.vy = my * spd;
+          cat.x += cat.vx * deltaFactor;
+          cat.y += cat.vy * deltaFactor;
+
+          if (Math.abs(cat.vx) > Math.abs(cat.vy) * 0.75) {
+            cat.viewDir = cat.vx >= 0 ? "SIDE_RIGHT" : "SIDE_LEFT";
+          } else {
+            cat.viewDir = cat.vy < 0 ? "UP" : "DOWN";
+          }
+
+          if (distToY >= pixelUnit * 7.5 && distToY <= pixelUnit * 12.5 && cat.jumpY === 0 && Math.random() < 0.04) {
+            cat.state = "POUNCING";
+            cat.jumpVy = -pixelUnit * 0.56;
+            cat.stateTimer = 320;
+          } else if (distToY <= pixelUnit * 6.8) {
+            cat.state = "BATTING";
+            cat.stateTimer = 260;
+            cat.pawSwipeProgress = 0;
+          }
+        } else if (cat.state === "BATTING") {
+          cat.vx = 0; cat.vy = 0;
+          cat.stateTimer -= dtMs;
+          cat.pawSwipeProgress = Math.max(0, Math.min(1, 1 - cat.stateTimer / 260));
+          if (cat.pawSwipeProgress >= 0.3 && cat.pawSwipeProgress <= 0.65 && distToY <= pixelUnit * 11.5) {
+            const ang = Math.random() * Math.PI * 2;
+            const hitSpd = pixelUnit * (1.05 + Math.random() * 0.55);
+            yarn.vx = Math.cos(ang) * hitSpd;
+            yarn.vy = Math.sin(ang) * hitSpd;
+            for (let i = 0; i < 4; i++) {
+              spawnParticle(yarn.x, yarn.y, (Math.random() - 0.5) * 3.2, (Math.random() - 0.5) * 3.2, "dot");
+            }
+          }
+          if (cat.stateTimer <= 0) {
+            cat.state = "IDLE";
+            cat.idlePatienceTimer = 550 + Math.random() * 550;
+          }
+        } else if (cat.state === "POUNCING") {
+          let px = dxToY / Math.max(1, distToY);
+          let py = dyToY / Math.max(1, distToY);
+          if (dCatC < avoidR) {
+            const inward = px * -outX + py * -outY;
+            if (inward > 0) {
+              px += outX * inward; py += outY * inward;
+              const l = Math.hypot(px, py) || 1;
+              px /= l; py /= l;
+            }
+          }
+          cat.x += px * (pixelUnit * 0.44 * deltaFactor);
+          cat.y += py * (pixelUnit * 0.44 * deltaFactor);
+          cat.stateTimer -= dtMs;
+          if (cat.stateTimer <= 0 && cat.jumpY === 0) {
+            cat.state = distToY <= pixelUnit * 7.2 ? "BATTING" : "RUNNING";
+          }
+        } else if (cat.state === "SLEEPING") {
+          cat.vx = 0; cat.vy = 0;
+          if ((Math.floor(SIM.elapsed) % 1500) < 90 && !particles.some((p) => p.alive && p.kind === "zzz")) {
+            spawnParticle(cat.x + pixelUnit * 4, cat.y - pixelUnit * 1, 0.32, -0.78, "zzz");
+          }
+        }
+
+        // Keep cat safely inside phone screen bounds
+        cat.x = Math.max(minX + pixelUnit * 4, Math.min(maxX - pixelUnit * 4, cat.x));
+        cat.y = Math.max(minY, Math.min(maxY - pixelUnit * 3, cat.y));
+
+        // 3. Update particles
+        for (const p of particles) {
+          if (!p.alive) continue;
+          p.x += p.vx * deltaFactor;
+          p.y += p.vy * deltaFactor;
+          if (p.kind === "heart") p.alpha -= 0.022 * deltaFactor;
+          else if (p.kind === "zzz") p.alpha -= 0.015 * deltaFactor;
+          else if (p.kind === "spark") p.alpha -= 0.048 * deltaFactor;
+          else p.alpha -= 0.055 * deltaFactor;
+          if (p.alpha <= 0) p.alive = false;
+        }
+      }
+
+      function renderPhoneSim() {
+        const { w, h, cat, yarn, kinetic, particles, elapsed } = SIM;
+        const baseDim = Math.min(w, h);
+        const cx = w * 0.5;
+        const cy = h * 0.5;
+        const coreRadius = baseDim * 0.255;
+        const pixelUnit = baseDim * 0.0128;
+        const accent = state.accentHex;
+
+        ctx.fillStyle = "#000000";
+        ctx.fillRect(0, 0, w, h);
+
+        // Subtle ambient aura behind battery orb
+        const aura = ctx.createRadialGradient(cx, cy, coreRadius * 0.5, cx, cy, coreRadius * 1.9);
+        aura.addColorStop(0, rgba(accent, state.isAmbient ? 0.1 : 0.18));
+        aura.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = aura;
+        ctx.fillRect(0, 0, w, h);
+
+        // Yarn trail
+        ctx.lineCap = "square";
+        ctx.lineWidth = pixelUnit * 0.45;
+        for (let i = 0; i < 7; i++) {
+          const idx1 = (yarn.trailIndex + i) % 8;
+          const idx2 = (idx1 + 1) % 8;
+          const x1 = yarn.trailX[idx1], y1 = yarn.trailY[idx1];
+          const x2 = yarn.trailX[idx2], y2 = yarn.trailY[idx2];
+          if (x1 === 0 && y1 === 0) continue;
+          ctx.strokeStyle = rgba(accent, (i / 7) * (state.isAmbient ? 0.25 : 0.48));
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+        }
+
+        // Yarn ball (5x5 pixel circle with highlight)
+        const yarnGrid = 5;
+        const halfY = yarnGrid * pixelUnit * 0.5;
+        for (let yr = 0; yr < yarnGrid; yr++) {
+          for (let yc = 0; yc < yarnGrid; yc++) {
+            const dx = yc - 2, dy = yr - 2;
+            if (dx * dx + dy * dy <= 5) {
+              ctx.fillStyle = yc === 1 && yr === 1 ? "#ffffff" : accent;
+              ctx.fillRect(
+                yarn.x - halfY + yc * pixelUnit,
+                yarn.y - halfY + yr * pixelUnit,
+                pixelUnit * 0.92,
+                pixelUnit * 0.92
+              );
+            }
+          }
+        }
+
+        // Sprite selection
+        const runIdx = Math.floor(elapsed / 90) % 4;
+        const walkIdx = Math.floor(elapsed / 120) % 2;
+        let sprite = CAT_SIDE_STAND;
+        if (cat.state === "SLEEPING") sprite = CAT_SPRITE_SLEEP;
+        else if (cat.state === "BATTING" && (cat.viewDir === "SIDE_RIGHT" || cat.viewDir === "SIDE_LEFT")) sprite = CAT_SIDE_SWIPE;
+        else if (cat.viewDir === "UP") sprite = walkIdx === 0 ? CAT_TOP_WALK1 : CAT_TOP_WALK2;
+        else if (cat.viewDir === "DOWN") sprite = walkIdx === 0 ? CAT_FRONT_WALK1 : CAT_FRONT_WALK2;
+        else if (cat.state === "RUNNING" || cat.state === "POUNCING") {
+          sprite = [CAT_SIDE_RUN1, CAT_SIDE_RUN2, CAT_SIDE_RUN3, CAT_SIDE_RUN4][runIdx];
+        }
+
+        const sleepBob = cat.state === "SLEEPING" ? Math.sin(elapsed * 0.003) * pixelUnit * 0.25 : 0;
+        const catOriginY = cat.y + cat.jumpY + sleepBob;
+        const flipH = cat.viewDir === "SIDE_LEFT";
+
+        drawCatSprite(ctx, sprite, cat.x, catOriginY, pixelUnit, flipH, accent, cat.isBlinking, cat.state === "SLEEPING");
+        if (cat.state !== "SLEEPING" && (cat.viewDir === "SIDE_RIGHT" || cat.viewDir === "SIDE_LEFT")) {
+          drawCurvedTail(ctx, cat.x, catOriginY, pixelUnit, cat.viewDir, elapsed, accent);
+        }
+
+        // Particles
+        for (const p of particles) {
+          if (!p.alive || p.alpha <= 0) continue;
+          if (p.kind === "heart") {
+            drawHeart(ctx, p.x, p.y, pixelUnit, p.alpha);
+          } else if (p.kind === "zzz") {
+            drawZzz(ctx, p.x, p.y, pixelUnit, p.alpha, state.isAmbient);
+          } else if (p.kind === "spark") {
+            const s = pixelUnit * 0.85;
+            ctx.fillStyle = rgba(accent, p.alpha * 0.72);
+            ctx.fillRect(p.x - s, p.y - s, s * 2, s * 2);
+            ctx.fillStyle = `rgba(255,255,255,${p.alpha})`;
+            ctx.fillRect(p.x - s * 0.5, p.y - s * 0.5, s, s);
+          } else {
+            ctx.fillStyle = `rgba(255,255,255,${p.alpha})`;
+            ctx.fillRect(p.x, p.y, pixelUnit * 0.5, pixelUnit * 0.5);
+          }
+        }
+
+        // Central Black Mask
+        ctx.fillStyle = "#000000";
+        ctx.beginPath();
+        ctx.arc(cx, cy, coreRadius, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 36-block Radial Battery Gauge with traveling light pulse & kinetic shockwave
+        const rimBlocks = 36;
+        const rimPixel = baseDim * 0.0115;
+        const rimRadius = coreRadius + rimPixel * 0.5;
+        const activeBlocks = Math.floor(rimBlocks * Math.max(0, Math.min(1, SIM.animatedBattery / 100)));
+        const startRad = -Math.PI * 0.5;
+
+        const travelDur = state.isAmbient ? 2800 : 1600;
+        const totalCycle = travelDur + 1000;
+        const cycleTime = elapsed % totalCycle;
+        const pulseActive = cycleTime < travelDur;
+        const pulseProg = pulseActive ? Math.min(1, cycleTime / travelDur) : 1;
+        const pulseHead = pulseProg * Math.max(1, activeBlocks);
+        const pulseFade = pulseActive ? Math.min(1, pulseProg / 0.2) * Math.min(1, (1 - pulseProg) / 0.2) : 0;
+
+        const uncharged = state.isAmbient ? "rgba(62,71,86,0.55)" : "#4b5563";
+
+        for (let b = 0; b < rimBlocks; b++) {
+          const ang = startRad + b * ((Math.PI * 2) / rimBlocks);
+          const bx = cx + Math.cos(ang) * rimRadius;
+          const by = cy + Math.sin(ang) * rimRadius;
+          const isCharged = b < activeBlocks;
+          const isTip = isCharged && b === activeBlocks - 1;
+
+          const angDiff = kinetic.hitPulse > 0
+            ? Math.abs(Math.atan2(Math.sin(ang - kinetic.hitAngle), Math.cos(ang - kinetic.hitAngle)))
+            : 99;
+          const localImpact = angDiff < 0.9 ? kinetic.hitPulse * (1 - angDiff / 0.9) : 0;
+          const totalImpact = Math.min(1, localImpact + kinetic.hitPulse * 0.25);
+
+          let fill = uncharged;
+          let size = rimPixel * 0.92;
+
+          if (isCharged) {
+            const distPulse = Math.abs(b - pulseHead);
+            const pulseWave = distPulse < 3.2 ? (1 - distPulse / 3.2) * pulseFade : 0;
+            const baseAlpha = state.isAmbient ? 0.65 : 0.92;
+            const totalGlow = Math.min(1, pulseWave + totalImpact);
+
+            if (totalImpact > 0.35 || localImpact > 0.2) {
+              fill = "#ffffff";
+            } else if (totalGlow > 0.4 && !state.isAmbient) {
+              fill = lerpHex(accent, "#ffffff", (totalGlow - 0.4) / 0.6);
+            } else if (isTip && !state.isAmbient) {
+              const beacon = Math.sin(elapsed * 0.008) * 0.25 + 0.75;
+              fill = rgba(accent, Math.max(0.5, Math.min(1, baseAlpha * beacon)));
+            } else {
+              fill = rgba(accent, Math.min(1, baseAlpha + totalGlow * 0.25));
+            }
+            size = totalGlow > 0 ? rimPixel * (1 + totalGlow * 0.45) : rimPixel;
+          } else if (localImpact > 0.2) {
+            fill = "rgba(255,255,255,0.95)";
+            size = rimPixel * (1 + localImpact * 0.35);
+          } else if (totalImpact > 0) {
+            fill = lerpHex("#4b5563", accent, totalImpact);
+            size = rimPixel * (1 + totalImpact * 0.2);
+          }
+
+          ctx.fillStyle = fill;
+          ctx.fillRect(bx - size * 0.5, by - size * 0.5, size, size);
+        }
+      }
+
+      // =====================================================================
+      // 5. OPTIONAL PAGE-ROAMING PIXEL CAT COMPANION
+      // =====================================================================
+      const roamCanvas = document.getElementById("roamCanvas");
+      const roamCtx = roamCanvas.getContext("2d");
+      const roamHitbox = document.getElementById("roamCatHitbox");
+      const ROAM = {
+        x: 120,
+        vx: 0,
+        dir: "SIDE_RIGHT",
+        targetX: 280,
+        jumpY: 0,
+        jumpVy: 0,
+        sleeping: false,
+        idleTimer: 0,
+        lastPointerMove: performance.now(),
+        particles: []
+      };
+
+      function resizeRoamCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        roamCanvas.width = Math.round(window.innerWidth * dpr);
+        roamCanvas.height = Math.round(112 * dpr);
+        roamCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      window.addEventListener("resize", resizeRoamCanvas);
+      resizeRoamCanvas();
+
+      window.addEventListener("pointermove", (e) => {
+        if (!state.roamEnabled) return;
+        ROAM.targetX = e.clientX;
+        ROAM.lastPointerMove = performance.now();
+        ROAM.sleeping = false;
+      }, { passive: true });
+
+      function petRoamCat() {
+        ROAM.jumpVy = -5.6;
+        ROAM.sleeping = false;
+        ROAM.lastPointerMove = performance.now();
+        for (let i = 0; i < 4; i++) {
+          ROAM.particles.push({
+            x: ROAM.x + (Math.random() - 0.5) * 28,
+            y: 52,
+            vx: (Math.random() - 0.5) * 1.4,
+            vy: -(1.2 + Math.random() * 1.4),
+            alpha: 1,
+            kind: "heart"
+          });
+        }
+        state.pets++;
+        document.getElementById("statPets").textContent = state.pets;
+      }
+
+      roamHitbox.addEventListener("click", petRoamCat);
+
+      function toggleRoamCat() {
+        state.roamEnabled = !state.roamEnabled;
+        roamCanvas.classList.toggle("active", state.roamEnabled);
+        roamHitbox.classList.toggle("active", state.roamEnabled);
+        const navBtn = document.getElementById("navRoamBtn");
+        const heroBtn = document.getElementById("heroRoamBtn");
+        navBtn.classList.toggle("btn-pill-active", state.roamEnabled);
+        heroBtn.classList.toggle("btn-pill-active", state.roamEnabled);
+        navBtn.textContent = state.roamEnabled ? "🐾 Recall Cat" : "🐾 Free the Cat";
+        heroBtn.textContent = state.roamEnabled ? "Call Pixel Cat Back" : "Release Pixel Cat on Page";
+        if (state.roamEnabled) {
+          ROAM.x = Math.min(window.innerWidth - 60, Math.max(60, window.innerWidth * 0.2));
+          ROAM.targetX = window.innerWidth * 0.5;
+          ROAM.lastPointerMove = performance.now();
+        }
+      }
+
+      document.getElementById("navRoamBtn").addEventListener("click", toggleRoamCat);
+      document.getElementById("heroRoamBtn").addEventListener("click", toggleRoamCat);
+
+      function stepAndRenderRoam(dtMs, now) {
+        if (!state.roamEnabled) return;
+        const w = window.innerWidth;
+        const pu = 4.2;
+        const df = dtMs / 33.3333;
+
+        const dx = ROAM.targetX - ROAM.x;
+        const idleMs = now - ROAM.lastPointerMove;
+
+        if (idleMs > 7000 && Math.abs(dx) < 12) {
+          ROAM.sleeping = true;
+          ROAM.vx = 0;
+          if ((Math.floor(SIM.elapsed) % 1600) < 90 && !ROAM.particles.some((p) => p.kind === "zzz")) {
+            ROAM.particles.push({ x: ROAM.x + 18, y: 62, vx: 0.3, vy: -0.65, alpha: 1, kind: "zzz" });
+          }
+        } else if (Math.abs(dx) > 16) {
+          ROAM.sleeping = false;
+          const speed = Math.min(6.2, Math.max(2.6, Math.abs(dx) * 0.045));
+          ROAM.vx = Math.sign(dx) * speed;
+          ROAM.x += ROAM.vx * df;
+          ROAM.dir = ROAM.vx >= 0 ? "SIDE_RIGHT" : "SIDE_LEFT";
+        } else {
+          ROAM.vx = 0;
+        }
+
+        ROAM.x = Math.max(36, Math.min(w - 36, ROAM.x));
+
+        if (ROAM.jumpY < 0 || ROAM.jumpVy !== 0) {
+          ROAM.jumpY += ROAM.jumpVy * df;
+          ROAM.jumpVy += 0.42 * df;
+          if (ROAM.jumpY >= 0) { ROAM.jumpY = 0; ROAM.jumpVy = 0; }
+        }
+
+        roamCtx.clearRect(0, 0, w, 112);
+
+        const baseY = 112 - 8 * pu - 4 + ROAM.jumpY;
+        const runIdx = Math.floor(SIM.elapsed / 90) % 4;
+        let sprite = CAT_SIDE_STAND;
+        if (ROAM.sleeping) sprite = CAT_SPRITE_SLEEP;
+        else if (Math.abs(ROAM.vx) > 0.2 || ROAM.jumpY < 0) {
+          sprite = [CAT_SIDE_RUN1, CAT_SIDE_RUN2, CAT_SIDE_RUN3, CAT_SIDE_RUN4][runIdx];
+        }
+
+        // Tiny shadow under cat
+        roamCtx.fillStyle = "rgba(0,0,0,0.45)";
+        roamCtx.beginPath();
+        roamCtx.ellipse(ROAM.x, 108, 20, 4, 0, 0, Math.PI * 2);
+        roamCtx.fill();
+
+        const flipH = ROAM.dir === "SIDE_LEFT";
+        drawCatSprite(roamCtx, sprite, ROAM.x, baseY, pu, flipH, state.accentHex, false, ROAM.sleeping);
+        if (!ROAM.sleeping) {
+          drawCurvedTail(roamCtx, ROAM.x, baseY, pu, ROAM.dir, SIM.elapsed, state.accentHex);
+        }
+
+        for (let i = ROAM.particles.length - 1; i >= 0; i--) {
+          const p = ROAM.particles[i];
+          p.x += p.vx * df;
+          p.y += p.vy * df;
+          p.alpha -= 0.02 * df;
+          if (p.alpha <= 0) {
+            ROAM.particles.splice(i, 1);
+            continue;
+          }
+          if (p.kind === "heart") drawHeart(roamCtx, p.x, p.y, pu * 0.9, p.alpha);
+          else drawZzz(roamCtx, p.x, p.y, pu, p.alpha, false);
+        }
+
+        roamHitbox.style.left = `${Math.round(ROAM.x - 36)}px`;
+      }
+
+      // Main animation loop (30 FPS normal / 15 FPS ambient AOD mode)
+      function loop(ts) {
+        if (SIM.lastTs < 0) {
+          SIM.lastTs = ts;
+          SIM.lastDrawTs = ts;
+        }
+        const targetDelta = state.isAmbient ? 1000 / 15 : 1000 / 30;
+        const sinceDraw = ts - SIM.lastDrawTs;
+        if (sinceDraw >= targetDelta) {
+          const dtMs = Math.min(100, ts - SIM.lastTs);
+          SIM.lastTs = ts;
+          SIM.lastDrawTs = ts - (sinceDraw % targetDelta);
+          SIM.elapsed += dtMs;
+
+          stepPhoneSim(dtMs);
+          renderPhoneSim();
+          stepAndRenderRoam(dtMs, ts);
+        }
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+
+      // =====================================================================
+      // 6. SIMULATOR CONTROLS
+      // =====================================================================
+      document.getElementById("btnThrowYarn").addEventListener("click", () => {
+        const ang = Math.random() * Math.PI * 2;
+        const r = Math.min(SIM.w, SIM.h) * 0.34;
+        throwYarnToward(SIM.w * 0.5 + Math.cos(ang) * r, SIM.h * 0.5 + Math.sin(ang) * r);
+      });
+
+      document.getElementById("btnPetCat").addEventListener("click", petPhoneCat);
+
+      document.getElementById("btnSleepCat").addEventListener("click", () => {
+        const isSleeping = SIM.cat.state === "SLEEPING";
+        if (isSleeping) {
+          SIM.cat.state = "RUNNING";
+          SIM.cat.energyTimer = 12000;
+          showPetToast("Wide awake!");
+        } else {
+          SIM.cat.state = "SLEEPING";
+          SIM.cat.stateTimer = 12000;
+          SIM.yarn.vx = 0;
+          SIM.yarn.vy = 0;
+          showPetToast("Cat nap mode...");
+        }
+      });
+
+      document.getElementById("btnAmbient").addEventListener("click", (e) => {
+        state.isAmbient = !state.isAmbient;
+        phoneFrame.classList.toggle("ambient-dim", state.isAmbient);
+        e.currentTarget.classList.toggle("btn-pill-active", state.isAmbient);
+      });
+
+      document.getElementById("batterySlider").addEventListener("input", (e) => {
+        updateBatteryReadout(Number(e.target.value));
+      });
+
+      const swatches = document.querySelectorAll(".swatch");
+      const dynBtn = document.getElementById("btnDynamicMode");
+
+      swatches.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.dynamicBatteryMode = false;
+          dynBtn.classList.remove("btn-pill-active");
+          swatches.forEach((s) => s.classList.remove("active"));
+          btn.classList.add("active");
+          state.manualHex = btn.dataset.color;
+          applyAccent(state.manualHex);
+        });
+      });
+
+      dynBtn.addEventListener("click", () => {
+        state.dynamicBatteryMode = !state.dynamicBatteryMode;
+        dynBtn.classList.toggle("btn-pill-active", state.dynamicBatteryMode);
+        if (state.dynamicBatteryMode) {
+          swatches.forEach((s) => s.classList.remove("active"));
+          applyAccent(resolveBatteryColor(state.batteryPct));
+        } else {
+          applyAccent(state.manualHex);
+        }
+      });
+
+      updateBatteryReadout(68);
+
+      // =====================================================================
+      // 7. CHARGER GRADER INTERACTIVE PREVIEW
+      // =====================================================================
+      const CHARGERS = {
+        pd: {
+          title: "Wattage Curve \u2022 Anker 65W PD",
+          peak: "42.6 W peak",
+          grade: "A+",
+          rating: "Excellent",
+          avg: "34.2 W",
+          temp: "36.4\u00b0C",
+          stab: "96%",
+          eta: "29 min",
+          pillars: [94, 90, 88],
+          pts: [18, 41, 42.6, 41.8, 39.2, 36.5, 34, 29.8, 22.5, 16.2, 11.4]
+        },
+        car: {
+          title: "Wattage Curve \u2022 Car Charger 18W",
+          peak: "17.4 W peak",
+          grade: "B",
+          rating: "Good",
+          avg: "13.1 W",
+          temp: "39.8\u00b0C",
+          stab: "81%",
+          eta: "58 min",
+          pillars: [76, 82, 74],
+          pts: [9, 15.8, 17.4, 15.1, 16.6, 12.2, 14.4, 11.8, 10.5, 9.2, 7.4]
+        },
+        wireless: {
+          title: "Wattage Curve \u2022 Wireless Pad 15W",
+          peak: "13.8 W peak",
+          grade: "C+",
+          rating: "Fair",
+          avg: "9.4 W",
+          temp: "42.1\u00b0C",
+          stab: "74%",
+          eta: "79 min",
+          pillars: [61, 80, 72],
+          pts: [6, 12.2, 13.8, 12.5, 9.1, 7.4, 10.8, 8.9, 7.2, 6.4, 5.1]
+        }
+      };
+
+      function renderCharger(key) {
+        const d = CHARGERS[key];
+        document.getElementById("chartTitle").textContent = d.title;
+        document.getElementById("chartPeak").textContent = d.peak;
+        document.getElementById("scoreGrade").textContent = d.grade;
+        document.getElementById("scoreRating").textContent = d.rating;
+        document.getElementById("statAvg").textContent = d.avg;
+        document.getElementById("statTemp").textContent = d.temp;
+        document.getElementById("statStab").textContent = d.stab;
+        document.getElementById("statEta").textContent = d.eta;
+
+        const [th, rg, hb] = d.pillars;
+        document.getElementById("barThermal").style.width = `${th}%`;
+        document.getElementById("valThermal").textContent = th;
+        document.getElementById("barRange").style.width = `${rg}%`;
+        document.getElementById("valRange").textContent = rg;
+        document.getElementById("barHabits").style.width = `${hb}%`;
+        document.getElementById("valHabits").textContent = hb;
+
+        const maxY = 48;
+        const w = 560, h = 148, topPad = 12;
+        const step = w / (d.pts.length - 1);
+        const coords = d.pts.map((v, i) => [i * step, topPad + (1 - v / maxY) * (h - topPad)]);
+
+        let line = `M ${coords[0][0].toFixed(1)} ${coords[0][1].toFixed(1)}`;
+        for (let i = 1; i < coords.length; i++) {
+          const prev = coords[i - 1];
+          const curr = coords[i];
+          const mx = ((prev[0] + curr[0]) * 0.5).toFixed(1);
+          line += ` C ${mx} ${prev[1].toFixed(1)}, ${mx} ${curr[1].toFixed(1)}, ${curr[0].toFixed(1)} ${curr[1].toFixed(1)}`;
+        }
+        const area = `${line} L ${w} 160 L 0 160 Z`;
+        document.getElementById("curveLine").setAttribute("d", line);
+        document.getElementById("curveArea").setAttribute("d", area);
+      }
+
+      document.querySelectorAll("[data-charger]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("[data-charger]").forEach((b) => b.classList.remove("btn-pill-active"));
+          btn.classList.add("btn-pill-active");
+          renderCharger(btn.dataset.charger);
+        });
+      });
+      renderCharger("pd");
+
+      // =====================================================================
+      // 8. ALL 21 ANIMATIONS FROM AvailableAnimations
+      // =====================================================================
+      const ANIMATIONS = [
+        { name: "Neon Flow", type: "free", desc: "Smooth glowing neon current flowing into your battery." },
+        { name: "Cyber Matrix", type: "free", desc: "Crisp falling digital stream tailored for AMOLED black." },
+        { name: "Pixel Cat", type: "interactive", featured: true, desc: "Chases yarn, pounces, sleeps, and jumps with hearts on tap." },
+        { name: "Pixel Dog", type: "interactive", desc: "Playful pup fetching a bouncing pixel bone around the gauge." },
+        { name: "Pixel Fox", type: "interactive", desc: "Curious pixel fox chasing glowing fireflies." },
+        { name: "Pixel Aquarium", type: "interactive", desc: "Relaxing ambient fish tank with rising pixel bubbles." },
+        { name: "Plasma Globe", type: "interactive", desc: "Electric filaments snap right toward your fingertip." },
+        { name: "Pixel Forge", type: "interactive", desc: "Interactive retro molten sparks and hammer energy." },
+        { name: "Pixel Sand", type: "interactive", desc: "Falling sand physics you can sculpt while charging." },
+        { name: "Pixel Squadron", type: "interactive", desc: "3D wireframe retro arcade fighters orbiting the ring." },
+        { name: "Plasma Conduit", type: "ambient", desc: "High-voltage energy arcs pulsing around the core." },
+        { name: "Energy Ring", type: "ambient", desc: "Lightning conduit ring synced to charge level." },
+        { name: "Cosmic Vortex", type: "ambient", desc: "Swirling induction field pulling light inward." },
+        { name: "Quantum Surge", type: "ambient", desc: "Photon bursts surging outward from center." },
+        { name: "Eclipse Pulse", type: "ambient", desc: "Minimal solar eclipse corona breathing slowly." },
+        { name: "Solar Flare", type: "ambient", desc: "Radiant plasma flares arcing off the horizon." },
+        { name: "Retro Synthwave", type: "ambient", desc: "Endless neon horizon grid straight out of the 80s." },
+        { name: "Neural Synapse", type: "ambient", desc: "Firing nodes linking together like a live network." },
+        { name: "Fluid Wave", type: "ambient", desc: "Calm liquid waves rising as your percentage climbs." },
+        { name: "Glitch Prism", type: "ambient", desc: "Chromatic prism shifts with subtle CRT energy." },
+        { name: "Gargantua", type: "ambient", desc: "Bending accretion disk inspired by deep space." }
+      ];
+
+      const animGrid = document.getElementById("animGrid");
+
+      function renderAnimations(filter) {
+        const list = ANIMATIONS.filter((a) => filter === "all" || a.type === filter);
+        animGrid.innerHTML = list.map((a) => {
+          const badgeClass = a.type === "free" ? "badge-free" : a.type === "interactive" ? "badge-touch" : "badge-pro";
+          const badgeText = a.type === "free" ? "Free" : a.type === "interactive" ? "Interactive" : "Pro";
+          return `
+            <article class="anim-card${a.featured ? " featured" : ""}">
+              <div class="anim-card-top">
+                <span class="anim-name">${a.name}</span>
+                <span class="badge ${badgeClass}">${badgeText}</span>
+              </div>
+              <div class="anim-desc">${a.desc}</div>
+            </article>
+          `;
+        }).join("");
+      }
+
+      document.querySelectorAll("[data-filter]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("[data-filter]").forEach((b) => b.classList.remove("btn-pill-active"));
+          btn.classList.add("btn-pill-active");
+          renderAnimations(btn.dataset.filter);
+        });
+      });
+      renderAnimations("all");
+    })();
+  </script>
+</body>
+</html>
