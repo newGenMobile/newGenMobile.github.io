@@ -203,7 +203,7 @@
       color: var(--text);
     }
 
-    /* Hero */
+    /*  */
     .hero {
       padding: 64px 0 72px;
       display: grid;
@@ -273,8 +273,8 @@
 .hero-meta {
       display: flex;
       flex-wrap: wrap;
-      justify-content: center;
-      gap: 18px 26px;
+      align-items: center;
+      gap: 12px 20px;
       color: var(--text-dim);
       font-size: 0.85rem;
       font-weight: 500;
@@ -284,6 +284,12 @@
       display: inline-flex;
       align-items: center;
       gap: 7px;
+    }
+
+    .hero-meta span + span::before {
+      content: "•";
+      color: var(--border-strong);
+      margin-right: 13px;
     }
 
     .hero-meta strong {
