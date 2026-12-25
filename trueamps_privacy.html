@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — True Amps</title>
+  <meta name="description" content="Privacy Policy and Terms of Use / Disclaimer of Liability for True Amps on Android." />
+  <meta name="theme-color" content="#000000" />
+  <link rel="icon" type="image/webp" href="icon.webp" />
+  <link rel="apple-touch-icon" href="icon.webp" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #000000;
+      --surface: #0a0c10;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --text: #f5f7fa;
+      --text-muted: #a4adbc;
+      --text-dim: #6e788a;
+      --accent: #2196f3;
+      --accent-rgb: 33, 150, 243;
+      --max-w: 840px;
+      --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+    }
+
+    .ambient-glow {
+      position: fixed;
+      top: -240px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 900px;
+      height: 500px;
+      background: radial-gradient(ellipse at center, rgba(var(--accent-rgb), 0.14) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+    .brand:hover { text-decoration: none; }
+
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      color: var(--accent);
+      filter: drop-shadow(0 0 10px rgba(var(--accent-rgb), 0.45));
+    }
+
+    .back-link {
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.04);
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    .back-link:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.09);
+      text-decoration: none;
+    }
+
+    main {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 56px 24px 80px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .eyebrow {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(2rem, 4.5vw, 3rem);
+      letter-spacing: -0.035em;
+      line-height: 1.1;
+      font-weight: 800;
+    }
+
+    .meta {
+      color: var(--text-dim);
+      font-size: 0.9rem;
+      margin-bottom: 36px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .callout {
+      background: var(--surface);
+      border: 1px solid rgba(var(--accent-rgb), 0.35);
+      border-left: 3px solid var(--accent);
+      border-radius: 14px;
+      padding: 18px 22px;
+      margin: 24px 0 36px;
+      color: var(--text-muted);
+      font-size: 0.94rem;
+    }
+    .callout strong {
+      color: var(--text);
+    }
+
+    section {
+      margin-bottom: 36px;
+    }
+
+    h2 {
+      font-size: 1.32rem;
+      letter-spacing: -0.02em;
+      margin: 0 0 12px;
+      padding-top: 8px;
+      color: var(--text);
+    }
+
+    h3 {
+      font-size: 1.02rem;
+      margin: 18px 0 8px;
+      color: var(--text);
+    }
+
+    p {
+      margin: 0 0 14px;
+      color: var(--text-muted);
+      font-size: 0.96rem;
+    }
+
+    ul {
+      margin: 0 0 16px;
+      padding-left: 22px;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    li {
+      margin-bottom: 8px;
+    }
+
+    li strong {
+      color: var(--text);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+      margin: 16px 0 20px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      min-width: 560px;
+    }
+
+    th, td {
+      padding: 12px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-dim);
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    td {
+      color: var(--text-muted);
+    }
+
+    td strong {
+      color: var(--text);
+    }
+
+    .liability-box {
+      background: #0c0e14;
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 26px 28px;
+      margin: 28px 0;
+    }
+
+    .liability-box h2 {
+      padding-top: 0;
+      margin-bottom: 14px;
+    }
+
+    code {
+      font-family: var(--mono);
+      font-size: 0.84em;
+      background: rgba(255, 255, 255, 0.07);
+      padding: 2px 6px;
+      border-radius: 6px;
+      color: var(--text);
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 24px 44px;
+      text-align: center;
+      color: var(--text-dim);
+      font-size: 0.84rem;
+    }
+
+    @media (max-width: 600px) {
+      main { padding: 40px 18px 64px; }
+      .liability-box { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-glow" aria-hidden="true"></div>
+
+  <header>
+    <div class="nav">
+      <a class="brand" href="index.html">
+        <svg class="brand-icon" viewBox="0 0 86 86" fill="none" aria-hidden="true">
+          <g transform="translate(-7,-7)">
+            <path d="M 50,10 A 40,40 0 0,1 50,90 A 40,40 0 0,1 50,10 Z" stroke="currentColor" stroke-width="7" stroke-linecap="round" />
+            <path d="M 54,23 L 35,50 L 49,50 L 42,77 L 65,45 L 51,45 Z" fill="currentColor" stroke="currentColor" stroke-width="5" stroke-linejoin="round" />
+          </g>
+        </svg>
+        <span>True Amps</span>
+      </a>
+      <a class="back-link" href="index.html">&larr; Back to Home</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="eyebrow">Legal &amp; Privacy</div>
+    <h1>Privacy Policy &amp; Disclaimer</h1>
+    <div class="meta">
+      <strong>App:</strong> True Amps (<code>com.newgen.trueamps</code>) &nbsp;&bull;&nbsp;
+      <strong>Effective Date:</strong> December 24, 2026 &nbsp;&bull;&nbsp;
+      <strong>Last Updated:</strong> December 24, 2026
+    </div>
+
+    <div class="callout">
+      <strong>Summary:</strong> True Amps is built with privacy in mind. Your app preferences, charging history, notification contents, media metadata, and app blocklist stay <strong>on your device</strong>. We do not operate personal user accounts and we do not sell your personal information. Third-party services integrated into the app (such as Google AdMob, Google Play Billing, Firebase, and Open-Meteo) handle limited technical data strictly as described below.
+    </div>
+
+    <section id="overview">
+      <h2>1. Introduction</h2>
+      <p>
+        This Privacy Policy explains how <strong>True Amps</strong> (&ldquo;the App,&rdquo; &ldquo;we,&rdquo; &ldquo;us,&rdquo; or &ldquo;our&rdquo;) collects, uses, stores, and protects information when you install or use the True Amps Android application. By downloading, accessing, or using the App, you agree to the practices described in this Privacy Policy and the Disclaimer &amp; Limitation of Liability below.
+      </p>
+    </section>
+
+    <section id="local-data">
+      <h2>2. Information Stored Locally on Your Device</h2>
+      <p>
+        We do not maintain a proprietary backend server to store your personal data. The following information is stored strictly in your device&rsquo;s private internal storage (with automatic cloud backup disabled):
+      </p>
+      <ul>
+        <li><strong>App Preferences &amp; Personalization:</strong> Accent color, selected charging animation, font style, AOD schedule, brightness settings, alert thresholds, unit preferences (&deg;C/&deg;F), and cached weather display values.</li>
+        <li><strong>Charging Session History &amp; Insights:</strong> Local logs of charging sessions (timestamps, battery percentage, estimated wattage, current, temperature, plug type, optional charger tags, and estimated capacity). You may clear this history at any time from within the App or export it manually as a CSV file.</li>
+        <li><strong>App Blocklist:</strong> The list of package names you choose to exclude from appearing on the charging screen.</li>
+        <li><strong>Optional Security PIN:</strong> If your device does not use biometrics and you configure a fallback PIN to lock notification previews, it is stored locally on your device.</li>
+      </ul>
+    </section>
+
+    <section id="permissions">
+      <h2>3. Permissions We Request &amp; Why</h2>
+      <p>
+        True Amps requests only the Android permissions needed to provide its charging display and utility features. Many permissions are optional and only requested when you enable the corresponding feature.
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Permission</th>
+              <th>Purpose</th>
+              <th>Data Leaves Device?</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Display Over Other Apps</strong><br /><code>SYSTEM_ALERT_WINDOW</code></td>
+              <td>Displays the Always-On charging screen automatically when your charger is connected.</td>
+              <td>No</td>
+            </tr>
+            <tr>
+              <td><strong>Notification Access</strong><br /><code>BIND_NOTIFICATION_LISTENER_SERVICE</code></td>
+              <td><em>Optional.</em> Displays incoming notification icons/cards, enables inline replies, and reads active media playback metadata (track title, artist, controls) on the charging screen.</td>
+              <td>No &mdash; processed locally only</td>
+            </tr>
+            <tr>
+              <td><strong>Approximate Location</strong><br /><code>ACCESS_COARSE_LOCATION</code></td>
+              <td><em>Optional.</em> Used only if you select &ldquo;Use Current Location&rdquo; to show local weather on the charging screen. You may enter a city manually instead.</td>
+              <td>Only rounded coordinates (or city name) sent to Open-Meteo</td>
+            </tr>
+            <tr>
+              <td><strong>Installed Apps List</strong><br /><code>QUERY_ALL_PACKAGES</code></td>
+              <td>Used strictly inside the App Blocklist screen so you can select which installed apps&rsquo; notifications to hide from the charging display.</td>
+              <td>No &mdash; never collected or transmitted</td>
+            </tr>
+            <tr>
+              <td><strong>Biometric Hardware</strong><br /><code>USE_BIOMETRIC</code></td>
+              <td><em>Optional.</em> Protects private notification previews using Android&rsquo;s system biometric prompt. True Amps never reads or stores biometric templates.</td>
+              <td>No &mdash; handled solely by Android OS</td>
+            </tr>
+            <tr>
+              <td><strong>Foreground Service, Wake Lock, Boot &amp; Alarms</strong></td>
+              <td>Keeps charging detection reliable, launches the AOD cleanly, restores service after reboot, and powers scheduled AOD hours and battery alerts.</td>
+              <td>No</td>
+            </tr>
+            <tr>
+              <td><strong>Post Notifications</strong><br /><code>POST_NOTIFICATIONS</code></td>
+              <td>Displays the ongoing charging service status and optional Charge Target or Overheating warnings.</td>
+              <td>No</td>
+            </tr>
+            <tr>
+              <td><strong>Internet &amp; Network State</strong></td>
+              <td>Required for weather requests, Google Play Billing verification, Firebase services, and ad delivery in the free tier.</td>
+              <td>Yes &mdash; see Section 4</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="third-parties">
+      <h2>4. Third-Party Services &amp; Data Sharing</h2>
+      <p>
+        We do not sell, rent, or trade your personal information. However, the App integrates the following trusted third-party services, each governed by its own privacy policy:
+      </p>
+      <ul>
+        <li>
+          <strong>Google AdMob (Advertising):</strong> Used in the free version of the App to display banner, native, interstitial, app-open, and optional rewarded ads (for 24-hour feature unlocks). AdMob may collect your device&rsquo;s Advertising ID, IP address, device information, and ad interaction data in accordance with <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google&rsquo;s Privacy Policy</a>. Purchasing Lifetime Pro removes all ads.
+        </li>
+        <li>
+          <strong>Google Play Billing (In-App Purchases):</strong> Processes optional one-time Lifetime Pro upgrades. All payment details and billing information are handled exclusively by Google Play; we never receive or store your credit card or payment account details.
+        </li>
+        <li>
+          <strong>Google Firebase (Crashlytics, Remote Config &amp; Cloud Messaging):</strong> Used to monitor app stability and crash diagnostics, remotely configure feature availability/promotions, and support messaging functionality. Firebase may collect anonymous device metadata, crash stack traces, app instance identifiers, and performance metrics under the <a href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener">Firebase Privacy Policy</a>.
+        </li>
+        <li>
+          <strong>Open-Meteo (Weather &amp; Geocoding):</strong> When Weather is enabled, the App sends either your approximate coordinates (rounded to 4 decimal places) or the city name you enter manually to Open-Meteo to retrieve current weather conditions. See the <a href="https://open-meteo.com/en/terms" target="_blank" rel="noopener">Open-Meteo Terms</a>.
+        </li>
+      </ul>
+    </section>
+
+    <section id="retention">
+      <h2>5. Data Retention, Control &amp; Deletion</h2>
+      <ul>
+        <li><strong>Charging History:</strong> You can clear all saved charging sessions at any time inside <em>Charging Insights &rarr; Clear History</em>.</li>
+        <li><strong>Permissions:</strong> You may revoke Overlay, Notification Access, Location, or Notification permissions at any time via your Android system settings.</li>
+        <li><strong>Weather Location:</strong> You can turn off Weather or replace your stored GPS location with a manual city at any time.</li>
+        <li><strong>Complete Removal:</strong> Uninstalling True Amps permanently deletes all locally stored app data, preferences, PINs, and charging history from your device.</li>
+      </ul>
+    </section>
+
+    <section id="children">
+      <h2>6. Children&rsquo;s Privacy</h2>
+      <p>
+        True Amps is not directed to children under the age of 13 (or the applicable minimum age in your jurisdiction). We do not knowingly collect personal information from children. If you believe a child has provided personal information through a third-party service used by the App, please contact us so we can assist promptly.
+      </p>
+    </section>
+
+    <section id="security">
+      <h2>7. Security</h2>
+      <p>
+        We take reasonable technical measures to protect data handled by the App, including using Android&rsquo;s private sandboxed internal storage, disabling automatic cloud backup (<code>allowBackup="false"</code>), and encrypting network requests over HTTPS. However, no method of electronic storage or transmission is 100% secure, and we cannot guarantee absolute security.
+      </p>
+    </section>
+
+    <section id="disclaimer" class="liability-box">
+      <h2>8. Disclaimer of Warranties &amp; Limitation of Liability</h2>
+      <p>
+        <strong>True Amps is provided on an &ldquo;as is&rdquo; and &ldquo;as available&rdquo; basis, without warranties of any kind, express or implied, including but not limited to merchantability, fitness for a particular purpose, accuracy, reliability, or non-infringement.</strong>
+      </p>
+      <p>
+        To the maximum extent permitted by applicable law, the developer and publisher of True Amps <strong>assume no responsibility or liability for any device issues, hardware damage, software malfunctions, or data loss</strong> arising from or related to your use of (or inability to use) the App. This includes, without limitation:
+      </p>
+      <ul>
+        <li><strong>Display &amp; Screen Wear (Including OLED/AMOLED Burn-In):</strong> Although True Amps provides burn-in mitigation features such as subtle pixel shifting, ambient dimming, and adaptive brightness, keeping any image, clock, icon, or animation displayed on a screen for extended periods carries an inherent risk of temporary image retention or permanent burn-in. You use Always-On Display features at your own discretion and risk.</li>
+        <li><strong>Battery Health, Charging Telemetry &amp; Thermal Alerts:</strong> Live readings (voltage, current, wattage, temperature, ETA, estimated capacity, Charge Score, and charger grades) are informational estimates derived from Android system APIs and may vary significantly depending on your device hardware, firmware, kernel reporting, cable, or power adapter. True Amps does not control your device&rsquo;s charging circuitry and is not a replacement for manufacturer-provided battery safety systems.</li>
+        <li><strong>Overheating, Battery Drain &amp; Performance:</strong> Running an Always-On Display, animations, or background charging services uses battery power and system resources. We are not liable for accelerated battery degradation, unexpected battery drain, device overheating, slowdowns, crashes, or hardware failures.</li>
+        <li><strong>Missed Alerts, Alarms &amp; System Restrictions:</strong> Android manufacturers frequently apply aggressive background battery optimization that may delay, silence, or stop foreground services, scheduled AOD hours, Charge Target alarms, or Overheating warnings. Do not rely solely on True Amps for critical safety monitoring.</li>
+        <li><strong>Third-Party Hardware &amp; Software:</strong> We are not responsible for damage caused by third-party chargers, cables, wireless pads, power banks, custom ROMs, or operating system updates.</li>
+      </ul>
+      <p style="margin-bottom:0;">
+        In no event shall the developer be liable for any direct, indirect, incidental, consequential, special, or exemplary damages&mdash;including device repair, replacement costs, or loss of data&mdash;even if advised of the possibility of such damages. Where a jurisdiction does not allow the exclusion or limitation of certain warranties or liabilities, our liability shall be limited to the maximum extent permitted by law.
+      </p>
+    </section>
+
+    <section id="changes">
+      <h2>9. Changes to This Policy</h2>
+      <p>
+        We may update this Privacy Policy and Disclaimer from time to time to reflect app updates, new features, or legal requirements. Changes will be posted on this page with an updated &ldquo;Last Updated&rdquo; date. Your continued use of the App after any changes constitutes acceptance of the revised policy.
+      </p>
+    </section>
+
+    <section id="contact">
+      <h2>10. Contact Us</h2>
+      <p>
+        If you have any questions about this Privacy Policy, your data, or the Disclaimer, please contact us at:
+      </p>
+      <p>
+        <strong>Email:</strong> <a href="mailto:newgenmobile@gmx.com">newgenmobile@gmx.com</a> <em>(replace with your support email before publishing)</em><br />
+        <strong>App Listing:</strong> <a href="https://play.google.com/store/apps/details?id=com.newgen.trueamps" target="_blank" rel="noopener">True Amps on Google Play</a>
+      </p>
+    </section>
+  </main>
+
+  <footer>
+    &copy; 2026 True Amps &middot; <a href="index.html">Back to True Amps</a>
+  </footer>
+</body>
+</html>
