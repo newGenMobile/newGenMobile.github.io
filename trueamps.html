@@ -9,9 +9,10 @@
   <meta property="og:title" content="True Amps — Always-On Charging Display" />
   <meta property="og:description" content="Live charging telemetry, 21 AMOLED animations including an interactive Pixel Cat, smart battery alerts, and Charger Grader insights." />
   <meta property="og:type" content="website" />
-  <meta property="og:image" content="icon.webp" />
-  <link rel="icon" type="image/webp" href="icon.webp" />
-  <link rel="apple-touch-icon" href="icon.webp" />
+  <meta property="og:image" content="target.webp" />
+  <link rel="icon" type="image/webp" href="target.webp" />
+  <link rel="shortcut icon" type="image/webp" href="target.webp" />
+  <link rel="apple-touch-icon" href="target.webp" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -365,7 +366,7 @@
     }
 
     .aod-clock {
-      font-size: 2.35rem;
+      font-size: 2.25rem;
       font-weight: 300;
       letter-spacing: -0.04em;
       line-height: 1;
@@ -444,13 +445,23 @@
     }
 
     .aod-telemetry-row {
-      display: flex;
+      display: inline-flex;
       justify-content: center;
-      gap: 14px;
-      width: 100%;
+      align-items: center;
+      gap: 16px;
+      padding: 7px 18px;
+      border-radius: 999px;
+      border: 1px solid var(--accent);
+      background: rgba(var(--accent-rgb), 0.08);
       font-family: var(--mono);
       font-size: 0.66rem;
       color: rgba(255, 255, 255, 0.56);
+      backdrop-filter: blur(8px);
+      transition: border-color 0.35s ease, background 0.35s ease;
+    }
+
+    .aod-telemetry-item {
+      text-align: center;
     }
 
     .aod-telemetry-item strong {
@@ -1204,7 +1215,7 @@
           <canvas id="catCanvas" class="aod-canvas"></canvas>
 
           <div class="aod-hud-top">
-            <div class="aod-clock" id="aodClock">21:16</div>
+            <div class="aod-clock" id="aodClock">9:16 PM</div>
             <div class="aod-date-weather">
               <span id="aodDate">Thu, Dec 24</span>
               <span>&bull;</span>
@@ -1227,7 +1238,6 @@
               <div class="aod-telemetry-item">VOLT<strong id="hudVolt">9.1V</strong></div>
               <div class="aod-telemetry-item">CURR<strong id="hudCurr">3120mA</strong></div>
               <div class="aod-telemetry-item">TEMP<strong id="hudTemp">33.2&deg;C</strong></div>
-              <div class="aod-telemetry-item">ETA<strong id="hudEta">26m</strong></div>
             </div>
             <div class="aod-interactive-pill">
               <span>TAP CAT OR THROW YARN</span>
@@ -1706,25 +1716,25 @@
         const volt = 8.4 + Math.min(1.4, (watts / 38) * 1.1);
         const currMa = Math.round((watts / volt) * 1000);
         const temp = 29.5 + (watts / 38) * 6.8;
-        const eta = pct >= 100 ? "FULL" : `${Math.max(1, Math.round((100 - pct) * 0.82))}m`;
 
         document.getElementById("aodWatts").textContent = `${watts.toFixed(1)} W`;
         document.getElementById("hudVolt").textContent = `${volt.toFixed(1)}V`;
         document.getElementById("hudCurr").textContent = `${currMa}mA`;
         document.getElementById("hudTemp").innerHTML = `${temp.toFixed(1)}&deg;C`;
-        document.getElementById("hudEta").textContent = eta;
 
         if (state.dynamicBatteryMode) {
           applyAccent(resolveBatteryColor(pct));
         }
       }
 
-      // Live Clock
+      // Live Clock (12-hour format)
       function updateClock() {
         const now = new Date();
-        const hh = String(now.getHours()).padStart(2, "0");
+        const rawHours = now.getHours();
+        const period = rawHours >= 12 ? "PM" : "AM";
+        const hh = rawHours % 12 || 12;
         const mm = String(now.getMinutes()).padStart(2, "0");
-        document.getElementById("aodClock").textContent = `${hh}:${mm}`;
+        document.getElementById("aodClock").textContent = `${hh}:${mm} ${period}`;
         document.getElementById("aodDate").textContent = now.toLocaleDateString(undefined, {
           weekday: "short",
           month: "short",
