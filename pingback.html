@@ -717,14 +717,14 @@
       box-shadow: var(--shadow-sm);
     }
 
-    .sandbox-install-bar strong {
+    .sandbox-install-bar > div > strong {
       display: block;
       font-family: var(--font-display);
       font-size: 0.98rem;
       margin-bottom: 2px;
     }
 
-    .sandbox-install-bar span {
+    .sandbox-install-bar > div > span {
       display: block;
       font-size: 0.84rem;
       color: var(--text-muted);
@@ -1520,6 +1520,8 @@
       border-radius: 16px;
       padding: 26px;
       box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
     }
 
     .safety-panel.privacy {
@@ -1563,6 +1565,29 @@
       font-weight: 800;
       flex-shrink: 0;
       margin-top: 1px;
+    }
+
+    .safety-policy-note {
+      margin-top: auto;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .safety-panel .check-list {
+      margin-bottom: 16px;
+    }
+
+    .inline-link {
+      color: var(--green);
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .inline-link:hover {
+      color: var(--green-hover);
     }
 
     /* FAQ Accordion */
@@ -1719,15 +1744,14 @@
       width: 100%;
     }
 
-    .price-sub-link {
-      display: block;
+    .price-sub-links {
       text-align: center;
       margin-top: 10px;
       font-size: 0.81rem;
       color: var(--text-muted);
     }
 
-    .price-sub-link:hover {
+    .price-sub-links a:hover {
       color: var(--green);
       text-decoration: underline;
     }
@@ -2322,6 +2346,9 @@
               <li><span class="check-dot" aria-hidden="true">✓</span><span><strong>Active AI Reply Processing:</strong> During live booking threads, active chat messages are processed via Google Gemini AI solely to generate replies. Full Data Safety details live on the Google Play listing.</span></li>
               <li><span class="check-dot" aria-hidden="true">✓</span><span><strong>Optional Profile Backup:</strong> Sign in with Google only if you want to back up your Business Profile, Opt-Out Ledger, and schedule.</span></li>
             </ul>
+            <p class="safety-policy-note">
+              Read the full <a href="https://newgenmobile.site/pingback_privacy.html" target="_blank" rel="noopener noreferrer" class="inline-link">Privacy Policy</a> for details on permissions, storage, and data handling.
+            </p>
           </div>
         </div>
       </div>
@@ -2434,7 +2461,10 @@
             >
               Get Ping Back Pro on Google Play
             </a>
-            <a href="#safety" class="price-sub-link">Review on-device privacy &amp; safety gates</a>
+            <div class="price-sub-links">
+              <a href="#safety">Safety &amp; privacy overview</a> ·
+              <a href="https://newgenmobile.site/pingback_privacy.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a>
+            </div>
           </div>
         </div>
       </div>
@@ -2466,6 +2496,7 @@
             <li><a href="https://play.google.com/store/apps/details?id=com.newgen.pingback" target="_blank" rel="noopener noreferrer">Download on Google Play</a></li>
             <li><a href="#sandbox">Interactive Sandbox</a></li>
             <li><a href="#features">On-Device Features</a></li>
+            <li><a href="#safety">Safety &amp; Privacy</a></li>
             <li><a href="#faq">FAQ</a></li>
             <li><a href="#pricing">Starter &amp; Pro</a></li>
           </ul>
@@ -2474,10 +2505,9 @@
         <div class="footer-col">
           <h4>Trust &amp; Support</h4>
           <ul class="footer-links">
+            <li><a href="https://newgenmobile.site/pingback_privacy.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a></li>
             <li><a href="https://play.google.com/store/apps/details?id=com.newgen.pingback" target="_blank" rel="noopener noreferrer">Google Play Data Safety</a></li>
             <li><a href="https://play.google.com/store/apps/dev?id=4746331013781094236" target="_blank" rel="noopener noreferrer">More by newGen Mobile</a></li>
-            <!-- Replace with your standalone hosted Privacy Policy / Terms URLs when ready -->
-            <li><a href="#safety">Safety &amp; Privacy Overview</a></li>
             <li><a href="mailto:newgenmobile@gmx.com" style="color: var(--green); font-weight: 600;">newgenmobile@gmx.com</a></li>
           </ul>
         </div>
