@@ -1,966 +1,3188 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ping Back — Smart Missed-Call &amp; SMS Automation for Android</title>
-  <meta name="description" content="Ping Back detects unanswered calls on your user-selected SIM line, sends automated SMS replies hands-free, and books follow-ups straight into your calendar." />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
-          },
-          colors: {
-            obsidian: '#090D16',
-            charcoal: '#111827',
-            surface: '#0F1623',
-            emeraldPulse: '#10B981',
-            skyAccent: '#38BDF8',
-            indigoAccent: '#6366F1',
-          },
-        }
+  <meta name="theme-color" content="#F7F8FA" id="themeColorMeta" />
+  <title>Ping Back — On-Device Missed-Call SMS Automation</title>
+  <meta name="description" content="Turn every missed call into a booked job — automatically. On-device Android SMS automation for plumbers, HVAC techs, electricians, locksmiths, and local pros." />
+
+  <!-- Open Graph / Social Sharing (Replace canonical & og:image with your live domain & 1200x630 image) -->
+  <!-- <link rel="canonical" href="https://example.com/" /> -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Ping Back" />
+  <meta property="og:title" content="Ping Back — Turn Every Missed Call Into a Booked Job" />
+  <meta property="og:description" content="On-device Android missed-call SMS automation built for plumbers, HVAC techs, electricians, locksmiths, and solo pros. Dual-SIM ready with local privacy." />
+  <!-- <meta property="og:image" content="https://example.com/og-pingback.png" /> -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Ping Back — On-Device Missed-Call SMS Automation" />
+  <meta name="twitter:description" content="Text back missed calls from your own Android number, check your calendar, and book or hold jobs automatically." />
+
+  <!-- Structured Data for Google Play Discovery -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "Ping Back: Call Automation",
+      "operatingSystem": "Android",
+      "applicationCategory": "BusinessApplication",
+      "url": "https://play.google.com/store/apps/details?id=com.newgen.pingback",
+      "downloadUrl": "https://play.google.com/store/apps/details?id=com.newgen.pingback",
+      "author": {
+        "@type": "Organization",
+        "name": "newGen Mobile",
+        "url": "https://play.google.com/store/apps/dev?id=4746331013781094236"
       }
     }
   </script>
+
+  <!-- Inline SVG Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2315803D'/%3E%3Cpath d='M44.5 39.2v6a4 4 0 0 1-4.36 4 39.7 39.7 0 0 1-17.26-6.14 39 39 0 0 1-12-12A39.7 39.7 0 0 1 4.74 13.7a4 4 0 0 1 4-4.36h6a4 4 0 0 1 4 3.44c.24 1.8.68 3.54 1.3 5.2a4 4 0 0 1-.9 4.22l-2.54 2.54a32 32 0 0 0 12 12l2.54-2.54a4 4 0 0 1 4.22-.9c1.66.62 3.4 1.06 5.2 1.3a4 4 0 0 1 3.44 4.06z' fill='none' stroke='%23FFFFFF' stroke-width='4.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M39 13h12v12M51 13L37 27' fill='none' stroke='%23BBF7D0' stroke-width='4.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+
+  <!-- Font Pairing: Plus Jakarta Sans (headings) + Inter (UI/body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
   <style>
     :root {
-      color-scheme: dark;
+      --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-body: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+      /* Light-First High-Contrast Field Palette */
+      --bg: #F7F8FA;
+      --bg-alt: #EEF2F6;
+      --surface: #FFFFFF;
+      --surface-variant: #E2E8F0;
+      --surface-elevated: #F1F5F9;
+      --text: #0F172A;
+      --text-muted: #475569;
+      --border: #CBD5E1;
+      --border-strong: #94A3B8;
+
+      --green: #15803D;
+      --green-hover: #166534;
+      --on-green: #FFFFFF;
+      --green-container: #DCFCE7;
+      --on-green-container: #14532D;
+      --green-border: rgba(21, 128, 61, 0.28);
+
+      --amber: #B45309;
+      --on-amber-badge: #FFFFFF;
+      --warning-container: #FEF3C7;
+      --on-warning: #78350F;
+      --warning-muted: #92400E;
+      --amber-border: rgba(180, 83, 9, 0.30);
+
+      --info-container: #E0F2FE;
+      --info-accent: #075985;
+      --on-info-accent: #FFFFFF;
+      --info-border: rgba(7, 89, 133, 0.28);
+
+      --urgent-surface: #FEE2E2;
+      --danger: #B91C1C;
+      --on-danger: #FFFFFF;
+      --danger-text: #991B1B;
+      --danger-border: rgba(185, 28, 28, 0.28);
+
+      --bubble-caller: #E2E8F0;
+      --on-bubble-caller: #0F172A;
+      --bubble-ai: #DCFCE7;
+      --on-bubble-ai: #052E16;
+      --bubble-system: #E2E8F0;
+
+      --bezel: #111827;
+      --bezel-border: #334155;
+      --bezel-notch: #020617;
+
+      --nav-bg: rgba(247, 248, 250, 0.88);
+      --hero-glow: radial-gradient(ellipse 80% 50% at 70% 10%, rgba(21, 128, 61, 0.10), transparent 65%);
+      --shadow-sm: 0 4px 16px rgba(15, 23, 42, 0.06);
+      --shadow-lg: 0 22px 52px rgba(15, 23, 42, 0.12);
+      --shadow-phone: 0 28px 64px -16px rgba(15, 23, 42, 0.26), 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0B0F14;
+      --bg-alt: #0F151D;
+      --surface: #141A22;
+      --surface-variant: #1E2631;
+      --surface-elevated: #18212C;
+      --text: #F1F5F9;
+      --text-muted: #94A3B8;
+      --border: #2B3646;
+      --border-strong: #475569;
+
+      --green: #4ADE80;
+      --green-hover: #22C55E;
+      --on-green: #052E16;
+      --green-container: #14532D;
+      --on-green-container: #DCFCE7;
+      --green-border: rgba(74, 222, 128, 0.34);
+
+      --amber: #FBBF24;
+      --on-amber-badge: #0B0F14;
+      --warning-container: #451A03;
+      --on-warning: #FEF3C7;
+      --warning-muted: #FDE68A;
+      --amber-border: rgba(251, 191, 36, 0.34);
+
+      --info-container: #082F49;
+      --info-accent: #38BDF8;
+      --on-info-accent: #052E16;
+      --info-border: rgba(56, 189, 248, 0.34);
+
+      --urgent-surface: #2B1215;
+      --danger: #DC2626;
+      --on-danger: #FFFFFF;
+      --danger-text: #FCA5A5;
+      --danger-border: rgba(248, 113, 113, 0.36);
+
+      --bubble-caller: #1E293B;
+      --on-bubble-caller: #F1F5F9;
+      --bubble-ai: #14532D;
+      --on-bubble-ai: #ECFDF5;
+      --bubble-system: #1E2631;
+
+      --bezel: #020617;
+      --bezel-border: #334155;
+      --bezel-notch: #000000;
+
+      --nav-bg: rgba(11, 15, 20, 0.86);
+      --hero-glow: radial-gradient(ellipse 80% 50% at 70% 10%, rgba(74, 222, 128, 0.11), transparent 65%);
+      --shadow-sm: 0 8px 24px rgba(0, 0, 0, 0.32);
+      --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.56);
+      --shadow-phone: 0 32px 72px -12px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-family: var(--font-body);
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
     }
 
     body {
-      background-color: #090D16;
-      color: #F8FAFC;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
       overflow-x: hidden;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
 
-    /* Subtle grid background */
-    .bg-grid {
-      background-image:
-        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-      background-size: 48px 48px;
-      mask-image: radial-gradient(ellipse 80% 55% at 50% 0%, #000 50%, transparent 100%);
-      -webkit-mask-image: radial-gradient(ellipse 80% 55% at 50% 0%, #000 50%, transparent 100%);
+    h1, h2, h3, .brand, .price-amount {
+      font-family: var(--font-display);
     }
 
-    /* Ambient hero glow */
-    .hero-glow {
-      background:
-        radial-gradient(circle at 30% 35%, rgba(99, 102, 241, 0.22), transparent 55%),
-        radial-gradient(circle at 70% 60%, rgba(16, 185, 129, 0.16), transparent 52%),
-        radial-gradient(circle at 50% 20%, rgba(56, 189, 248, 0.12), transparent 48%);
-      filter: blur(48px);
-      pointer-events: none;
+    a {
+      color: inherit;
+      text-decoration: none;
     }
 
-    /* Glass card */
-    .glass-card {
-      background: linear-gradient(180deg, rgba(17, 24, 39, 0.85) 0%, rgba(13, 19, 31, 0.9) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.075);
-      box-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.04) inset;
-      transition: border-color 0.25s ease, transform 0.25s ease, background 0.25s ease;
-    }
-    .glass-card:hover {
-      border-color: rgba(255, 255, 255, 0.15);
-      transform: translateY(-2px);
+    button, input {
+      font: inherit;
+      color: inherit;
     }
 
-    /* Pulsing emerald dot */
-    @keyframes statusPulse {
-      0%, 100% {
-        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55);
-      }
-      50% {
-        box-shadow: 0 0 0 6px rgba(16, 185, 129, 0);
-      }
-    }
-    .pulse-emerald {
-      animation: statusPulse 2.2s ease-in-out infinite;
+    :focus-visible {
+      outline: 2px solid var(--green);
+      outline-offset: 2px;
     }
 
-    /* Scroll reveal */
-    .reveal {
-      opacity: 0;
-      transform: translateY(18px);
-      transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .reveal.visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    /* Phone message entrance */
-    @keyframes msgIn {
-      from {
-        opacity: 0;
-        transform: translateY(8px) scale(0.98);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
-    }
-    .msg-animate {
-      animation: msgIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 12px;
+      z-index: 100;
+      background: var(--green);
+      color: var(--on-green);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 700;
     }
 
-    /* Custom slim scrollbar inside phone */
-    .phone-scroll::-webkit-scrollbar {
-      width: 4px;
+    .skip-link:focus {
+      left: 16px;
     }
-    .phone-scroll::-webkit-scrollbar-track {
+
+    .container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Navigation */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: var(--nav-bg);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      height: 66px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.12rem;
+      letter-spacing: -0.025em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #166534, #15803D);
+      display: grid;
+      place-items: center;
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(21, 128, 61, 0.28);
+      flex-shrink: 0;
+    }
+
+    html[data-theme="dark"] .brand-icon {
+      background: linear-gradient(135deg, #166534, #4ADE80);
+      color: #052E16;
+      box-shadow: 0 4px 14px rgba(74, 222, 128, 0.25);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    .nav-links a {
+      transition: color 0.15s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 11px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      border: 1px solid transparent;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.14s ease, background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--green);
+      color: var(--on-green);
+      box-shadow: 0 2px 10px rgba(21, 128, 61, 0.22);
+    }
+
+    .btn-primary:hover {
+      background: var(--green-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-elevated);
+      border-color: var(--border-strong);
+    }
+
+    .btn-lg {
+      padding: 12px 22px;
+      font-size: 0.95rem;
+    }
+
+    .theme-btn {
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text-muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .theme-btn:hover {
+      color: var(--text);
+      background: var(--surface-elevated);
+      border-color: var(--border-strong);
+    }
+
+    .cta-mobile {
+      display: none;
+    }
+
+    /* Split Hero */
+    .hero {
+      background: var(--hero-glow), var(--bg);
+      padding: 46px 0 58px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 44px;
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--green-container);
+      color: var(--on-green-container);
+      border: 1px solid var(--green-border);
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 0 0 rgba(21, 128, 61, 0.55);
+      animation: pulse 2.2s infinite;
+      flex-shrink: 0;
+    }
+
+    html[data-theme="dark"] .pulse-dot {
+      box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.6);
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(0.95); opacity: 1; }
+      70% { transform: scale(1.18); opacity: 0.72; }
+      100% { transform: scale(0.95); opacity: 1; }
+    }
+
+    .hero h1 {
+      font-size: clamp(2.15rem, 4.1vw, 3.35rem);
+      line-height: 1.08;
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      margin-bottom: 16px;
+    }
+
+    .hero h1 span {
+      color: var(--green);
+    }
+
+    .hero-sub {
+      font-size: clamp(0.98rem, 1.35vw, 1.1rem);
+      color: var(--text-muted);
+      max-width: 540px;
+      margin-bottom: 24px;
+    }
+
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .hero-platform-note {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+    }
+
+    .hero-flow {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+    }
+
+    .flow-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .flow-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: var(--green-container);
+      color: var(--on-green-container);
+      border: 1px solid var(--green-border);
+      font-weight: 700;
+      font-size: 0.78rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .flow-item strong {
+      display: block;
+      font-size: 0.88rem;
+      line-height: 1.25;
+      margin-bottom: 2px;
+    }
+
+    .flow-item span {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    /* Hero Right: Realistic Android Snapshot Card */
+    .hero-preview-wrap {
+      position: relative;
+      display: flex;
+      justify-content: center;
+    }
+
+    .hero-phone-card {
+      width: 100%;
+      max-width: 396px;
+      background: var(--bezel);
+      border: 2px solid var(--bezel-border);
+      border-radius: 36px;
+      padding: 10px;
+      box-shadow: var(--shadow-phone);
+    }
+
+    .hero-phone-screen {
+      background: var(--surface-elevated);
+      border-radius: 27px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid rgba(148, 163, 184, 0.16);
+    }
+
+    .android-notch-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 18px 8px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text);
+      position: relative;
+    }
+
+    .camera-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--bezel-notch);
+      border: 1px solid #334155;
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .android-icons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-muted);
+    }
+
+    .hero-notif-stack {
+      padding: 10px 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .notif-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 13px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .notif-card.notif-missed {
+      border-left: 3px solid var(--danger);
+    }
+
+    .notif-card.notif-reply {
+      border-left: 3px solid var(--green);
+    }
+
+    .notif-card.notif-booked {
+      border-left: 3px solid var(--info-accent);
+      background: var(--info-container);
+      border-color: var(--info-border);
+      border-left-width: 3px;
+    }
+
+    .notif-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.71rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .notif-app {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text);
+    }
+
+    .notif-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    .notif-dot.red {
+      background: var(--danger);
+    }
+
+    .notif-dot.blue {
+      background: var(--info-accent);
+    }
+
+    .notif-title {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .notif-body {
+      font-size: 0.79rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .notif-booked .notif-title,
+    .notif-booked .notif-body {
+      color: var(--text);
+    }
+
+    .hero-preview-footer {
+      padding: 0 14px 14px;
+    }
+
+    .preview-cta {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--green);
+      color: var(--on-green);
+      font-size: 0.84rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background-color 0.15s ease;
+    }
+
+    .preview-cta:hover {
+      background: var(--green-hover);
+    }
+
+    .gesture-bar {
+      width: 104px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--border-strong);
+      opacity: 0.55;
+      margin: 0 auto 8px;
+    }
+
+    /* Alternating Surface Bands */
+    .section {
+      padding: 68px 0;
+    }
+
+    .section-alt {
+      background: var(--bg-alt);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-plain {
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-header {
+      text-align: center;
+      max-width: 680px;
+      margin: 0 auto 40px;
+    }
+
+    .section-kicker {
+      color: var(--green);
+      font-weight: 700;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      margin-bottom: 8px;
+    }
+
+    .section-header h2 {
+      font-size: clamp(1.65rem, 3vw, 2.3rem);
+      font-weight: 800;
+      letter-spacing: -0.028em;
+      line-height: 1.15;
+      margin-bottom: 10px;
+    }
+
+    .section-header p {
+      color: var(--text-muted);
+      font-size: 0.98rem;
+    }
+
+    /* Interactive Sandbox Studio */
+    .sandbox-shell {
+      display: grid;
+      grid-template-columns: 1.04fr 0.96fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    .sandbox-install-bar {
+      margin-top: 24px;
+      padding: 16px 20px;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sandbox-install-bar strong {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 0.98rem;
+      margin-bottom: 2px;
+    }
+
+    .sandbox-install-bar span {
+      display: block;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .panel-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .panel-title {
+      font-family: var(--font-display);
+      font-size: 1.06rem;
+      font-weight: 700;
+    }
+
+    .demo-tag {
+      font-size: 0.73rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--warning-container);
+      color: var(--warning-muted);
+      border: 1px solid var(--amber-border);
+    }
+
+    .control-group {
+      margin-bottom: 18px;
+    }
+
+    .control-label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .trade-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip-btn {
+      padding: 7px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .chip-btn:hover {
+      color: var(--text);
+      border-color: var(--green);
+    }
+
+    .chip-btn.active {
+      background: var(--green-container);
+      color: var(--on-green-container);
+      border-color: var(--green);
+    }
+
+    .profile-inputs {
+      display: grid;
+      grid-template-columns: 1.3fr 0.7fr;
+      gap: 10px;
+    }
+
+    .text-input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.9rem;
+      color: var(--text);
+      transition: border-color 0.14s ease;
+    }
+
+    .text-input:focus {
+      outline: none;
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px var(--green-container);
+    }
+
+    .segmented-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .seg-btn {
+      border: none;
       background: transparent;
-    }
-    .phone-scroll::-webkit-scrollbar-thumb {
-      background: rgba(255, 255, 255, 0.12);
-      border-radius: 9999px;
+      color: var(--text-muted);
+      padding: 8px 8px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.14s ease, color 0.14s ease;
     }
 
-    /* Modal transitions */
-    .modal-backdrop {
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease;
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12);
     }
-    .modal-backdrop.open {
+
+    .mode-hint {
+      margin-top: 6px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    .services-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .service-pill {
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 7px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    /* Schedule Card */
+    .schedule-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+
+    .schedule-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .slot-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .slot-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.83rem;
+      transition: border-color 0.18s ease, background-color 0.18s ease;
+    }
+
+    .slot-row.confirmed {
+      border-color: var(--info-accent);
+      background: var(--info-container);
+    }
+
+    .slot-row.hold {
+      border-color: var(--amber);
+      background: var(--warning-container);
+    }
+
+    .slot-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .slot-badge.open {
+      background: var(--green-container);
+      color: var(--on-green-container);
+    }
+
+    .slot-badge.confirmed {
+      background: var(--info-accent);
+      color: var(--on-info-accent);
+    }
+
+    .slot-badge.hold {
+      background: var(--amber);
+      color: var(--on-amber-badge);
+    }
+
+    .engine-bar {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      font-size: 0.79rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .engine-pill {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--on-green-container);
+      background: var(--green-container);
+      border: 1px solid var(--green-border);
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+
+    /* Authentic Pixel-Style Android Simulator */
+    .phone-bezel {
+      background: var(--bezel);
+      border: 2px solid var(--bezel-border);
+      border-radius: 38px;
+      padding: 10px;
+      box-shadow: var(--shadow-phone);
+    }
+
+    .phone-screen {
+      background: var(--surface);
+      border-radius: 28px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+
+    .phone-statusbar {
+      background: var(--surface);
+      padding: 10px 18px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.73rem;
+      font-weight: 600;
+      color: var(--text);
+      position: relative;
+    }
+
+    .status-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sim-label {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.67rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      background: var(--green-container);
+      color: var(--on-green-container);
+      border: 1px solid var(--green-border);
+    }
+
+    .status-pill.urgent {
+      background: var(--urgent-surface);
+      color: var(--danger-text);
+      border: 1px solid var(--danger-border);
+    }
+
+    .status-pill.opted-out {
+      background: var(--surface-variant);
+      color: var(--text-muted);
+      border-color: var(--border);
+    }
+
+    /* Owner Push-Alert Toast inside Simulator */
+    .owner-toast {
+      margin: 0 12px 8px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      display: none;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.77rem;
+      line-height: 1.35;
+    }
+
+    .owner-toast.visible {
+      display: flex;
+    }
+
+    .owner-toast.toast-urgent {
+      background: var(--urgent-surface);
+      border-color: var(--danger-border);
+      color: var(--danger-text);
+    }
+
+    .owner-toast.toast-info {
+      background: var(--info-container);
+      border-color: var(--info-border);
+      color: var(--text);
+    }
+
+    .owner-toast.toast-hold {
+      background: var(--warning-container);
+      border-color: var(--amber-border);
+      color: var(--on-warning);
+    }
+
+    .toast-eyebrow {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      opacity: 0.85;
+      margin-bottom: 2px;
+    }
+
+    .toast-close {
+      background: transparent;
+      border: none;
+      color: inherit;
+      opacity: 0.7;
+      cursor: pointer;
+      padding: 2px 5px;
+      border-radius: 6px;
+      font-size: 1rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .toast-close:hover {
       opacity: 1;
-      pointer-events: auto;
     }
-    .modal-panel {
-      transform: translateY(10px) scale(0.97);
-      opacity: 0;
-      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+
+    /* Messages Contact Header */
+    .caller-header {
+      padding: 10px 14px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
     }
-    .modal-backdrop.open .modal-panel {
-      transform: translateY(0) scale(1);
-      opacity: 1;
+
+    .caller-id {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .caller-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--surface-variant);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.8rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .caller-name {
+      font-family: var(--font-display);
+      font-size: 0.92rem;
+      font-weight: 700;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .caller-sub {
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .mini-btn {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text);
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 0.14s ease, background-color 0.14s ease;
+    }
+
+    .mini-btn:hover {
+      border-color: var(--green);
+    }
+
+    .mini-btn.sim-call {
+      background: var(--green-container);
+      color: var(--on-green-container);
+      border-color: var(--green-border);
+    }
+
+    .mini-btn.sim-call:hover {
+      border-color: var(--green);
+    }
+
+    /* Quick Prompts */
+    .quick-prompts {
+      display: flex;
+      gap: 6px;
+      padding: 9px 14px;
+      overflow-x: auto;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      scrollbar-width: thin;
+    }
+
+    .quick-chip {
+      white-space: nowrap;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: border-color 0.14s ease, background-color 0.14s ease;
+    }
+
+    .quick-chip:hover:not(:disabled) {
+      border-color: var(--green);
+      background: var(--surface-elevated);
+    }
+
+    .quick-chip.suggested {
+      border-color: var(--green);
+      background: var(--green-container);
+      color: var(--on-green-container);
+    }
+
+    .quick-chip:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Floating Android Draft First Notification Card */
+    .draft-banner {
+      margin: 10px 12px 0;
+      padding: 12px 13px;
+      border-radius: 16px;
+      background: var(--warning-container);
+      border: 1px solid var(--amber-border);
+      box-shadow: var(--shadow-sm);
+      font-size: 0.79rem;
+      color: var(--on-warning);
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .draft-banner.visible {
+      display: flex;
+    }
+
+    .draft-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .draft-banner-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    /* Chat Area */
+    .chat-log {
+      padding: 14px;
+      height: 360px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: var(--bg);
+    }
+
+    .msg-row {
+      display: flex;
+      flex-direction: column;
+      max-width: 86%;
+    }
+
+    .msg-row.caller {
+      align-self: flex-start;
+      align-items: flex-start;
+    }
+
+    .msg-row.ai {
+      align-self: flex-end;
+      align-items: flex-end;
+    }
+
+    .msg-row.system {
+      align-self: center;
+      align-items: center;
+      max-width: 94%;
+    }
+
+    .msg-meta {
+      font-size: 0.69rem;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+      padding: 0 4px;
+    }
+
+    .bubble {
+      padding: 10px 13px;
+      border-radius: 18px;
+      font-size: 0.85rem;
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+    }
+
+    .msg-row.caller .bubble {
+      background: var(--bubble-caller);
+      color: var(--on-bubble-caller);
+      border-bottom-left-radius: 5px;
+    }
+
+    .msg-row.ai .bubble {
+      background: var(--bubble-ai);
+      color: var(--on-bubble-ai);
+      border-bottom-right-radius: 5px;
+      border: 1px solid var(--green-border);
+    }
+
+    .msg-row.system .bubble {
+      background: var(--bubble-system);
+      color: var(--text-muted);
+      font-size: 0.74rem;
+      font-weight: 500;
+      border-radius: 999px;
+      padding: 5px 12px;
+      text-align: center;
+    }
+
+    .msg-badge {
+      display: inline-block;
+      margin-bottom: 5px;
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 2px 7px;
+      border-radius: 5px;
+      text-transform: uppercase;
+    }
+
+    .badge-urgent {
+      background: var(--danger);
+      color: var(--on-danger);
+    }
+
+    .badge-confirmed {
+      background: var(--info-accent);
+      color: var(--on-info-accent);
+    }
+
+    .badge-hold {
+      background: var(--amber);
+      color: var(--on-amber-badge);
+    }
+
+    .badge-optout {
+      background: var(--surface-variant);
+      color: var(--text);
+    }
+
+    .typing-row {
+      padding: 6px 14px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      background: var(--bg);
+      display: none;
+      align-items: center;
+      gap: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .typing-row.visible {
+      display: flex;
+    }
+
+    .spinner {
+      width: 13px;
+      height: 13px;
+      border: 2px solid var(--border);
+      border-top-color: var(--green);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .closed-banner {
+      margin: 0 12px 10px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--surface-variant);
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.77rem;
+      color: var(--text-muted);
+    }
+
+    .closed-banner.visible {
+      display: flex;
+    }
+
+    .chat-composer {
+      padding: 10px 12px 8px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .send-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: none;
+      background: var(--green);
+      color: var(--on-green);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: opacity 0.14s ease, background-color 0.14s ease;
+    }
+
+    .send-btn:hover:not(:disabled) {
+      background: var(--green-hover);
+    }
+
+    .send-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .phone-footer-meta {
+      text-align: center;
+      font-size: 0.69rem;
+      color: var(--text-muted);
+      padding: 2px 12px 8px;
+      background: var(--surface);
+    }
+
+    /* Open Borderless Feature Grid */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 32px 30px;
+    }
+
+    .feature-item {
+      padding: 4px 0;
+    }
+
+    .feature-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--green-container);
+      color: var(--on-green-container);
+      border: 1px solid var(--green-border);
+      display: grid;
+      place-items: center;
+      margin-bottom: 14px;
+    }
+
+    .feature-item h3 {
+      font-size: 1.04rem;
+      font-weight: 700;
+      margin-bottom: 7px;
+      letter-spacing: -0.015em;
+    }
+
+    .feature-item p {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    /* Safety & Privacy Asymmetric Split */
+    .safety-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+    }
+
+    .safety-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--amber);
+      border-radius: 16px;
+      padding: 26px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .safety-panel.privacy {
+      border-top-color: var(--green);
+    }
+
+    .safety-panel h3 {
+      font-size: 1.12rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .safety-panel > p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    .check-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .check-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.91rem;
+      color: var(--text-muted);
+      line-height: 1.48;
+    }
+
+    .check-list strong {
+      color: var(--text);
+    }
+
+    .check-dot {
+      color: var(--green);
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    /* FAQ Accordion */
+    .faq-list {
+      max-width: 780px;
+      margin: 0 auto;
+      border-top: 1px solid var(--border);
+    }
+
+    .faq-item {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .faq-item summary {
+      list-style: none;
+      padding: 18px 4px;
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      color: var(--text);
+    }
+
+    .faq-item summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .faq-item summary:hover {
+      color: var(--green);
+    }
+
+    .faq-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      font-size: 1rem;
+      font-weight: 600;
+      line-height: 1;
+      transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+
+    .faq-item[open] .faq-icon {
+      transform: rotate(45deg);
+      background: var(--green-container);
+      color: var(--on-green-container);
+      border-color: var(--green-border);
+    }
+
+    .faq-answer {
+      padding: 0 36px 18px 4px;
+      font-size: 0.93rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    /* Pricing */
+    .value-anchor {
+      text-align: center;
+      max-width: 620px;
+      margin: -18px auto 34px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      background: var(--green-container);
+      color: var(--on-green-container);
+      border: 1px solid var(--green-border);
+      font-size: 0.89rem;
+      font-weight: 600;
+    }
+
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px;
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    .price-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .price-card.featured {
+      border: 2px solid var(--green);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .price-badge {
+      align-self: flex-start;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-variant);
+      color: var(--text);
+      margin-bottom: 14px;
+    }
+
+    .price-card.featured .price-badge {
+      background: var(--green-container);
+      color: var(--on-green-container);
+      border: 1px solid var(--green-border);
+    }
+
+    .price-card h3 {
+      font-size: 1.3rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .price-amount {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .price-caption {
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .price-desc {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      margin-bottom: 4px;
+    }
+
+    .price-card .check-list {
+      margin-bottom: 24px;
+      flex: 1;
+    }
+
+    .price-cta {
+      width: 100%;
+    }
+
+    .price-sub-link {
+      display: block;
+      text-align: center;
+      margin-top: 10px;
+      font-size: 0.81rem;
+      color: var(--text-muted);
+    }
+
+    .price-sub-link:hover {
+      color: var(--green);
+      text-decoration: underline;
+    }
+
+    /* Footer */
+    footer {
+      background: var(--surface);
+      padding: 44px 0 32px;
+      color: var(--text-muted);
+      font-size: 0.87rem;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr 1fr;
+      gap: 32px;
+      padding-bottom: 28px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .footer-col h4 {
+      font-family: var(--font-display);
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+
+    .footer-links {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .footer-links a:hover {
+      color: var(--green);
+    }
+
+    .footer-brand-desc {
+      margin-top: 10px;
+      max-width: 340px;
+      line-height: 1.5;
+    }
+
+    .footer-bottom {
+      padding-top: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.82rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 980px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+        gap: 36px;
+      }
+      .hero-phone-card {
+        max-width: 420px;
+      }
+      .sandbox-shell {
+        grid-template-columns: 1fr;
+      }
+      .features-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .footer-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .nav-links {
+        display: none;
+      }
+      .cta-desktop {
+        display: none;
+      }
+      .cta-mobile {
+        display: inline;
+      }
+      .nav-inner {
+        height: 60px;
+      }
+      .hero {
+        padding: 30px 0 42px;
+      }
+      .hero-flow,
+      .features-grid,
+      .safety-grid,
+      .pricing-grid,
+      .segmented-row,
+      .profile-inputs,
+      .footer-grid {
+        grid-template-columns: 1fr;
+      }
+      .section {
+        padding: 50px 0;
+      }
+      .panel {
+        padding: 18px;
+      }
+      .caller-header {
+        flex-wrap: wrap;
+      }
+      .sim-label {
+        display: none;
+      }
+      .faq-answer {
+        padding-right: 4px;
+      }
+    }
+
+    /* Reduced Motion Accessibility */
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+      .pulse-dot,
+      .spinner {
+        animation: none;
+      }
+      *,
+      *::before,
+      *::after {
+        transition-duration: 0.01ms !important;
+      }
     }
   </style>
 </head>
-<body class="antialiased selection:bg-indigo-500/30 selection:text-white">
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
 
-  <!-- Background decorative grid -->
-  <div class="fixed inset-0 bg-grid pointer-events-none z-0" aria-hidden="true"></div>
-
-  <!-- 1. Sticky Minimal Navbar -->
-  <header class="sticky top-0 z-40 border-b border-white/[0.06] bg-[#090D16]/80 backdrop-blur-xl">
-    <nav class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8" aria-label="Main navigation">
-      <!-- Logo -->
-      <a href="#top" class="flex items-center gap-2.5 group focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 rounded-lg">
-        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 via-sky-500 to-emerald-400 p-[1.5px] shadow-sm shadow-indigo-500/20">
-          <span class="flex h-full w-full items-center justify-center rounded-[6.5px] bg-[#0B1120]">
-            <!-- Custom Ping Back SVG mark: signal arc + return arrow -->
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <path d="M5.5 11.5C5.5 7.91015 8.41015 5 12 5C14.7614 5 17.1211 6.72304 18.0628 9.1522" stroke="#38BDF8" stroke-width="2" stroke-linecap="round"/>
-              <path d="M19 13C19 16.5899 16.0899 19.5 12.5 19.5H7" stroke="#10B981" stroke-width="2" stroke-linecap="round"/>
-              <path d="M10.2 16.2L6.8 19.5L10.2 22.2" stroke="#10B981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 -0.4)"/>
-              <circle cx="12" cy="11.5" r="2.1" fill="#F8FAFC"/>
-            </svg>
-          </span>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#top" class="brand" aria-label="Ping Back home">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.86 19.86 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.86 19.86 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.34 1.77.65 2.6a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.48-1.22a2 2 0 0 1 2.11-.45c.83.31 1.7.53 2.6.65A2 2 0 0 1 22 16.92z"/>
+            <path d="M15 3h6v6"/>
+            <path d="M21 3l-7 7"/>
+          </svg>
         </span>
-        <span class="text-[15px] font-semibold tracking-tight text-white group-hover:text-slate-200 transition-colors">Ping Back</span>
+        <span>Ping Back</span>
       </a>
 
-      <!-- Minimal desktop links -->
-      <div class="hidden md:flex items-center gap-7 text-[13.5px] font-medium text-slate-400">
-        <a href="#how-it-works" class="hover:text-white transition-colors">How It Works</a>
-        <a href="#controls" class="hover:text-white transition-colors">Controls</a>
-        <a href="#privacy" class="hover:text-white transition-colors">Privacy</a>
-      </div>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#sandbox">Sandbox</a>
+        <a href="#features">Features</a>
+        <a href="#safety">Safety &amp; Privacy</a>
+        <a href="#faq">FAQ</a>
+        <a href="#pricing">Plans</a>
+      </nav>
 
-      <!-- Primary CTA -->
-      <div class="flex items-center gap-3">
-        <button type="button" data-open-modal="waitlist-modal" class="inline-flex items-center justify-center rounded-lg bg-white px-3.5 py-2 text-[13px] font-semibold text-slate-950 shadow-sm hover:bg-slate-200 active:scale-[0.98] transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#090D16]">
-          Get Early Access
+      <div class="nav-actions">
+        <button id="themeToggle" class="theme-btn" type="button" aria-label="Switch to dark mode" title="Toggle color theme">
+          <svg id="themeIconMoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <svg id="themeIconSun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none;">
+            <circle cx="12" cy="12" r="5"/>
+            <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+          </svg>
         </button>
+        <a
+          href="https://play.google.com/store/apps/details?id=com.newgen.pingback"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-primary"
+        >
+          <span class="cta-desktop">Get on Google Play</span>
+          <span class="cta-mobile">Get App</span>
+        </a>
       </div>
-    </nav>
+    </div>
   </header>
 
-  <main id="top" class="relative z-10">
-
-    <!-- 2. Hero Section -->
-    <section class="relative mx-auto max-w-6xl px-4 pt-12 pb-20 sm:px-6 sm:pt-16 sm:pb-24 lg:px-8 lg:pt-20 lg:pb-28">
-      <!-- Radial ambient glow behind hero -->
-      <div class="hero-glow absolute -top-10 right-0 left-0 mx-auto h-[520px] w-full max-w-4xl lg:left-auto lg:right-0 lg:w-[620px]" aria-hidden="true"></div>
-
-      <div class="relative grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10">
-
-        <!-- Left Column -->
-        <div class="lg:col-span-6 text-center lg:text-left">
-          <!-- Live status pill -->
-          <div class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 text-[12.5px] font-medium text-slate-200 backdrop-blur-md">
-            <span class="h-2 w-2 rounded-full bg-emerald-400 pulse-emerald" aria-hidden="true"></span>
-            <span>Android &bull; User-Selected SIM Line</span>
+  <main id="main">
+    <!-- Split Hero -->
+    <section id="top" class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            On-Device Android Automation · Dual-SIM Ready
           </div>
-
-          <!-- Headline -->
-          <h1 class="mt-6 text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-[54px] lg:leading-[1.06]">
-            Every missed call gets a <span class="bg-gradient-to-r from-sky-400 via-indigo-300 to-emerald-400 bg-clip-text text-transparent">smart reply.</span>
-          </h1>
-
-          <!-- Subheadline -->
-          <p class="mx-auto mt-5 max-w-xl text-[16px] leading-relaxed text-slate-400 sm:text-[17.5px] lg:mx-0">
-            Ping Back detects unanswered calls on your selected SIM line, sends automated SMS replies hands-free, and books follow-ups straight into your calendar&mdash;while keeping you in full control.
+          <h1>Turn Every Missed Call Into a <span>Booked Job</span> — Automatically.</h1>
+          <p class="hero-sub">
+            Built for plumbers, HVAC techs, electricians, locksmiths, and solo pros. When you miss a call on your work SIM, Ping Back texts back from your own number, checks your calendar, and books or holds the visit.
           </p>
-
-          <!-- CTAs -->
-          <div class="mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center lg:justify-start">
-            <button type="button" data-open-modal="waitlist-modal" class="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-[14.5px] font-semibold text-slate-950 shadow-lg shadow-white/5 hover:bg-slate-200 active:scale-[0.98] transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#090D16]">
-              <span>Join Google Play Launch</span>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+          <div class="hero-cta">
+            <a
+              href="https://play.google.com/store/apps/details?id=com.newgen.pingback"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-primary btn-lg"
+            >
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
               </svg>
-            </button>
-
-            <button type="button" id="hero-simulate-btn" class="inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-5 py-3 text-[14.5px] font-medium text-white hover:bg-white/[0.08] hover:border-white/25 active:scale-[0.98] transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#090D16]">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
-              </svg>
-              <span>Simulate a Missed Call</span>
-            </button>
+              <span>Download on Google Play</span>
+            </a>
+            <a href="#sandbox" class="btn btn-secondary btn-lg">Try Interactive Sandbox</a>
           </div>
+          <p class="hero-platform-note">Free to start on Android (3 live missed-call threads included) · Standard carrier SMS rates may apply</p>
 
-          <!-- Compact trust tags -->
-          <div class="mt-7 flex flex-wrap items-center justify-center gap-x-5 gap-y-2.5 text-[12.5px] font-medium text-slate-400 lg:justify-start">
-            <span class="inline-flex items-center gap-1.5">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-              Full Auto or 1-Tap Draft
-            </span>
-            <span class="inline-flex items-center gap-1.5">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-              Skips Saved Contacts
-            </span>
-            <span class="inline-flex items-center gap-1.5">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-              Instant User Takeover
-            </span>
-          </div>
-        </div>
-
-        <!-- Right Column: Interactive Android Phone Frame Mockup -->
-        <div class="lg:col-span-6 flex flex-col items-center">
-          <div class="relative w-full max-w-[356px]">
-            <!-- Outer bezel -->
-            <div class="rounded-[40px] border border-white/15 bg-[#0D121E] p-2.5 shadow-2xl shadow-black/70 ring-1 ring-white/[0.04]">
-              <!-- Inner screen -->
-              <div class="overflow-hidden rounded-[31px] border border-white/[0.06] bg-[#090D16] flex flex-col h-[540px]">
-
-                <!-- Android Status Bar -->
-                <div class="flex items-center justify-between px-5 pt-2.5 pb-1.5 text-[11px] font-medium text-slate-400">
-                  <span>9:41</span>
-                  <!-- Small camera punch-hole -->
-                  <span class="h-2.5 w-2.5 rounded-full bg-black ring-1 ring-white/10" aria-hidden="true"></span>
-                  <div class="flex items-center gap-1.5">
-                    <span class="text-[10px] tracking-tight text-slate-300">SIM 1</span>
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 20h20V4L2 20z" fill-opacity="0.85"/></svg>
-                    <svg width="15" height="11" viewBox="0 0 24 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="1" y="2" width="19" height="12" rx="2.5"/><rect x="3.5" y="4.5" width="12" height="7" rx="1" fill="currentColor" stroke="none"/><path d="M22.5 6v4" stroke-linecap="round"/></svg>
-                  </div>
-                </div>
-
-                <!-- App Header with ACTIVE / OFF Toggle -->
-                <div class="flex items-center justify-between border-b border-white/[0.06] px-4 py-2.5 bg-[#0C1220]/90">
-                  <div class="flex items-center gap-2">
-                    <span id="phone-status-dot" class="h-2.5 w-2.5 rounded-full bg-emerald-400 pulse-emerald transition-colors"></span>
-                    <div>
-                      <div class="text-[13px] font-semibold text-white leading-tight">Ping Back</div>
-                      <div id="phone-status-sub" class="text-[10.5px] font-medium text-emerald-400 leading-tight">ACTIVE &bull; SIM 1</div>
-                    </div>
-                  </div>
-
-                  <!-- Toggle switch -->
-                  <button type="button" id="active-toggle" role="switch" aria-checked="true" aria-label="Toggle Ping Back active monitoring" class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full bg-emerald-500/90 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400">
-                    <span id="active-toggle-knob" class="inline-block h-4 w-4 translate-x-6 rounded-full bg-white shadow transition-transform"></span>
-                  </button>
-                </div>
-
-                <!-- Persistent Foreground Notification Banner -->
-                <div id="fg-notification" class="border-b border-white/[0.06] bg-emerald-500/[0.07] px-3.5 py-2 transition-all duration-300 overflow-hidden max-h-16 opacity-100">
-                  <div class="flex items-center gap-2">
-                    <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-emerald-500/20 text-emerald-400">
-                      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-                    </span>
-                    <p class="text-[10.5px] font-medium leading-snug text-emerald-100/95">
-                      Monitoring missed calls on your selected SIM line
-                    </p>
-                  </div>
-                </div>
-
-                <!-- Mode Switcher: Full Auto vs 1-Tap Draft -->
-                <div class="px-3.5 pt-2.5 pb-1.5">
-                  <div class="grid grid-cols-2 rounded-lg bg-white/[0.05] p-0.5 text-[11.5px] font-medium" role="tablist" aria-label="Reply mode">
-                    <button type="button" id="mode-auto-btn" role="tab" aria-selected="true" class="rounded-md bg-indigo-500/25 text-white border border-indigo-400/30 py-1.5 transition-all">
-                      Full Auto
-                    </button>
-                    <button type="button" id="mode-draft-btn" role="tab" aria-selected="false" class="rounded-md text-slate-400 hover:text-slate-200 border border-transparent py-1.5 transition-all">
-                      1-Tap Draft
-                    </button>
-                  </div>
-                </div>
-
-                <!-- Interactive Conversation Preview Area -->
-                <div id="phone-feed" class="phone-scroll flex-1 overflow-y-auto px-3.5 py-2 space-y-2.5">
-                  <!-- Dynamically populated by JavaScript -->
-                </div>
-
-                <!-- User Takeover Banner (hidden until triggered) -->
-                <div id="takeover-banner" class="hidden border-t border-amber-400/25 bg-amber-500/10 px-3.5 py-2">
-                  <div class="flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-2">
-                      <span class="h-2 w-2 rounded-full bg-amber-400 shrink-0"></span>
-                      <span class="text-[11px] font-medium text-amber-200">User Takeover &mdash; Automated replies paused</span>
-                    </div>
-                    <button type="button" id="resume-auto-btn" class="text-[10.5px] font-semibold text-amber-300 underline hover:text-white shrink-0">Resume</button>
-                  </div>
-                </div>
-
-                <!-- Phone Bottom Action Bar -->
-                <div class="border-t border-white/[0.06] bg-[#0C1220] px-3 py-2.5 flex items-center gap-2">
-                  <button type="button" id="phone-simulate-btn" class="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-500/15 border border-emerald-400/30 px-2.5 py-1.5 text-[11.5px] font-semibold text-emerald-300 hover:bg-emerald-500/25 active:scale-[0.98] transition-all">
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-                    <span>Simulate Call</span>
-                  </button>
-                  <button type="button" id="open-messages-btn" class="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg bg-white/[0.05] border border-white/10 px-2.5 py-1.5 text-[11.5px] font-medium text-slate-200 hover:bg-white/[0.1] active:scale-[0.98] transition-all">
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-                    <span>Open in Messages</span>
-                  </button>
-                </div>
-
+          <div class="hero-flow" aria-label="How Ping Back works">
+            <div class="flow-item">
+              <div class="flow-num">1</div>
+              <div>
+                <strong>Missed Call</strong>
+                <span>Watches only your selected work SIM.</span>
               </div>
             </div>
-            <!-- Small hint under phone -->
-            <p class="mt-3 text-center text-[12px] text-slate-500">
-              Interactive preview &bull; Toggle <strong class="text-slate-400 font-medium">ACTIVE/OFF</strong>, switch modes, or tap <strong class="text-slate-400 font-medium">Open in Messages</strong>
-            </p>
+            <div class="flow-item">
+              <div class="flow-num">2</div>
+              <div>
+                <strong>Texts Back</strong>
+                <span>Uses your services, hours &amp; FAQs via SMS/RCS.</span>
+              </div>
+            </div>
+            <div class="flow-item">
+              <div class="flow-num">3</div>
+              <div>
+                <strong>Job Booked</strong>
+                <span>Confirms or places a Tentative Hold.</span>
+              </div>
+            </div>
           </div>
         </div>
 
-      </div>
-    </section>
+        <!-- Hero Visual: Android Notification Snapshot -->
+        <div class="hero-preview-wrap" aria-label="Example Android missed-call booking flow">
+          <div class="hero-phone-card">
+            <div class="hero-phone-screen">
+              <div class="android-notch-bar">
+                <span>9:41</span>
+                <span class="camera-dot" aria-hidden="true"></span>
+                <div class="android-icons" aria-hidden="true">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M2 18h3v3H2v-3zm5-4h3v7H7v-7zm5-4h3v11h-3V10zm5-5h3v16h-3V5z"/></svg>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M16 7V5a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v2H6a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1h-2z"/></svg>
+                </div>
+              </div>
 
-    <!-- 3. How It Works (Compact 3-Step Strip) -->
-    <section id="how-it-works" class="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8 border-t border-white/[0.06]">
-      <div class="reveal text-center max-w-2xl mx-auto">
-        <p class="text-[12.5px] font-semibold uppercase tracking-widest text-sky-400">How It Works</p>
-        <h2 class="mt-2.5 text-2xl font-bold tracking-tight text-white sm:text-3xl">Three simple steps from missed call to booked.</h2>
-      </div>
+              <div class="hero-notif-stack">
+                <div class="notif-card notif-missed">
+                  <div class="notif-meta">
+                    <span class="notif-app"><span class="notif-dot red" aria-hidden="true"></span>Phone · SIM 1</span>
+                    <span>9:38 AM</span>
+                  </div>
+                  <div class="notif-title">Missed call · (519) 555-0194</div>
+                  <div class="notif-body">Unknown caller — not in saved personal contacts.</div>
+                </div>
 
-      <div class="mt-10 grid grid-cols-1 gap-5 md:grid-cols-3">
-        <!-- Step 01 -->
-        <article class="reveal glass-card rounded-2xl p-6">
-          <div class="flex items-center justify-between">
-            <span class="font-mono text-[12.5px] font-semibold text-indigo-400 bg-indigo-500/10 border border-indigo-400/20 rounded-md px-2 py-0.5">01</span>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#818CF8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-          </div>
-          <h3 class="mt-4 text-[17px] font-semibold text-white">Set Your Rules</h3>
-          <p class="mt-2 text-[14px] leading-relaxed text-slate-400">
-            Pick your SIM line, working hours schedule, daily new-thread cap, and Full Auto or 1-Tap Draft mode.
-          </p>
-        </article>
+                <div class="notif-card notif-reply">
+                  <div class="notif-meta">
+                    <span class="notif-app"><span class="notif-dot" aria-hidden="true"></span>Ping Back · Work SIM</span>
+                    <span>9:38 AM</span>
+                  </div>
+                  <div class="notif-title" id="heroNotifTitle">Auto-text sent for Miller Plumbing &amp; Heating</div>
+                  <div class="notif-body" id="heroNotifBody">"Sorry we missed your call — Mike is on a job. Need help booking a visit or have a quick question?"</div>
+                </div>
 
-        <!-- Step 02 -->
-        <article class="reveal glass-card rounded-2xl p-6" style="transition-delay: 80ms;">
-          <div class="flex items-center justify-between">
-            <span class="font-mono text-[12.5px] font-semibold text-sky-400 bg-sky-500/10 border border-sky-400/20 rounded-md px-2 py-0.5">02</span>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-          </div>
-          <h3 class="mt-4 text-[17px] font-semibold text-white">Missed Call Triggers Reply</h3>
-          <p class="mt-2 text-[14px] leading-relaxed text-slate-400">
-            When an unsaved caller goes unanswered, Ping Back responds immediately via automated SMS.
-          </p>
-        </article>
+                <div class="notif-card notif-booked">
+                  <div class="notif-meta">
+                    <span class="notif-app"><span class="notif-dot blue" aria-hidden="true"></span>Job Calendar</span>
+                    <span>9:41 AM</span>
+                  </div>
+                  <div class="notif-title" id="heroBookedTitle">Confirmed · Tomorrow 1:30 PM</div>
+                  <div class="notif-body" id="heroBookedBody">Kitchen sink leak · 45m drive buffer protected.</div>
+                </div>
+              </div>
 
-        <!-- Step 03 -->
-        <article class="reveal glass-card rounded-2xl p-6" style="transition-delay: 160ms;">
-          <div class="flex items-center justify-between">
-            <span class="font-mono text-[12.5px] font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-400/20 rounded-md px-2 py-0.5">03</span>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="m9 16 2 2 4-4"/></svg>
-          </div>
-          <h3 class="mt-4 text-[17px] font-semibold text-white">Follow-Up &amp; Book</h3>
-          <p class="mt-2 text-[14px] leading-relaxed text-slate-400">
-            Two-way follow-up replies log appointments into your Calendar tab, while opening Google Messages hands control right back to you.
-          </p>
-        </article>
-      </div>
-    </section>
-
-    <!-- 4. Smart Controls Grid (2x2) -->
-    <section id="controls" class="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8 border-t border-white/[0.06]">
-      <div class="reveal max-w-2xl">
-        <p class="text-[12.5px] font-semibold uppercase tracking-widest text-emerald-400">Smart Controls</p>
-        <h2 class="mt-2.5 text-2xl font-bold tracking-tight text-white sm:text-3xl">Guardrails designed for real phones.</h2>
-        <p class="mt-3 text-[15px] text-slate-400">Every rule is configured by you inside the Setup tab—no guesswork, no unwanted texts to personal contacts.</p>
-      </div>
-
-      <div class="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2">
-        <!-- Control 1 -->
-        <article class="reveal glass-card rounded-2xl p-6 flex items-start gap-4">
-          <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-500/12 border border-indigo-400/20 text-indigo-400">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-          </span>
-          <div>
-            <h3 class="text-[16px] font-semibold text-white">Working Hours &amp; Snooze</h3>
-            <p class="mt-1.5 text-[14px] leading-relaxed text-slate-400">
-              Define active schedules, off-hours transitions, and temporary snooze whenever you want quiet time.
-            </p>
-          </div>
-        </article>
-
-        <!-- Control 2 -->
-        <article class="reveal glass-card rounded-2xl p-6 flex items-start gap-4" style="transition-delay: 70ms;">
-          <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-500/12 border border-sky-400/20 text-sky-400">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="17" y1="8" x2="22" y2="13"/><line x1="22" y1="8" x2="17" y2="13"/></svg>
-          </span>
-          <div>
-            <h3 class="text-[16px] font-semibold text-white">Personal Contacts Excluded</h3>
-            <p class="mt-1.5 text-[14px] leading-relaxed text-slate-400">
-              Numbers saved in your Contacts are automatically skipped so friends and family never get an automated text.
-            </p>
-          </div>
-        </article>
-
-        <!-- Control 3 -->
-        <article class="reveal glass-card rounded-2xl p-6 flex items-start gap-4" style="transition-delay: 140ms;">
-          <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/12 border border-emerald-400/20 text-emerald-400">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-          </span>
-          <div>
-            <h3 class="text-[16px] font-semibold text-white">Safety Caps &amp; Draft Mode</h3>
-            <p class="mt-1.5 text-[14px] leading-relaxed text-slate-400">
-              Set daily new-thread limits or switch from Full Auto to 1-Tap Draft for manual approval before sending.
-            </p>
-          </div>
-        </article>
-
-        <!-- Control 4 -->
-        <article class="reveal glass-card rounded-2xl p-6 flex items-start gap-4" style="transition-delay: 210ms;">
-          <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/12 border border-amber-400/20 text-amber-400">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0"/><path d="M14 10V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
-          </span>
-          <div>
-            <h3 class="text-[16px] font-semibold text-white">Instant User Takeover</h3>
-            <p class="mt-1.5 text-[14px] leading-relaxed text-slate-400">
-              Jump into the thread in Google Messages at any time to immediately pause automated follow-ups.
-            </p>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <!-- 5. Transparency & Privacy Section -->
-    <section id="privacy" class="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8 border-t border-white/[0.06]">
-      <div class="reveal rounded-3xl border border-white/[0.08] bg-gradient-to-br from-[#111827] via-[#0D1422] to-[#0B1220] p-7 sm:p-10">
-        <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p class="text-[12.5px] font-semibold uppercase tracking-widest text-indigo-400">Transparency &amp; Privacy</p>
-            <h2 class="mt-2 text-2xl font-bold tracking-tight text-white sm:text-3xl">Built with visible control.</h2>
-          </div>
-          <button type="button" data-open-modal="permissions-modal" class="self-start sm:self-auto inline-flex items-center gap-1.5 text-[13.5px] font-medium text-sky-400 hover:text-sky-300 transition-colors">
-            <span>View Permissions Summary</span>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-          </button>
-        </div>
-
-        <div class="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3 md:gap-8 pt-6 border-t border-white/[0.06]">
-          <div>
-            <h3 class="text-[15px] font-semibold text-white flex items-center gap-2">
-              <span class="h-1.5 w-1.5 rounded-full bg-indigo-400"></span>
-              Clear Disclosure First
-            </h3>
-            <p class="mt-2 text-[13.5px] leading-relaxed text-slate-400">
-              Runtime permissions (Call Log, Phone State, SMS, Contacts, Notification Reply Access) are explained clearly in-app before you opt in.
-            </p>
-          </div>
-          <div>
-            <h3 class="text-[15px] font-semibold text-white flex items-center gap-2">
-              <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
-              Visible While Active
-            </h3>
-            <p class="mt-2 text-[13.5px] leading-relaxed text-slate-400">
-              A persistent notification stays visible whenever Ping Back is actively monitoring your selected SIM line, and stops immediately when toggled OFF.
-            </p>
-          </div>
-          <div>
-            <h3 class="text-[15px] font-semibold text-white flex items-center gap-2">
-              <span class="h-1.5 w-1.5 rounded-full bg-sky-400"></span>
-              Optional Cloud Backup
-            </h3>
-            <p class="mt-2 text-[13.5px] leading-relaxed text-slate-400">
-              Core missed-call detection runs on-device, with optional sign-in only if you choose to back up your settings.
-            </p>
+              <div class="hero-preview-footer">
+                <a href="#sandbox" id="heroTryBtn" class="preview-cta">
+                  <span>Try this flow live below</span>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 5v14M5 12l7 7 7-7"/>
+                  </svg>
+                </a>
+              </div>
+              <div class="gesture-bar" aria-hidden="true"></div>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 6. Minimal Footer CTA -->
-    <section class="mx-auto max-w-6xl px-4 pt-8 pb-16 sm:px-6 lg:px-8">
-      <div class="reveal text-center rounded-3xl border border-white/[0.07] bg-white/[0.02] px-6 py-12 sm:py-14">
-        <h2 class="text-2xl font-bold tracking-tight text-white sm:text-3xl">Ready when you can't pick up.</h2>
-        <p class="mx-auto mt-3 max-w-md text-[15px] text-slate-400">Get notified as soon as Ping Back launches on Google Play.</p>
-        <button type="button" data-open-modal="waitlist-modal" class="mt-6 inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 text-[14.5px] font-semibold text-slate-950 hover:bg-slate-200 active:scale-[0.98] transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400">
-          Get Early Access
-        </button>
+    <!-- Interactive Sandbox -->
+    <section id="sandbox" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">Interactive Preview</div>
+          <h2>Try the Ping Back AI Sandbox</h2>
+          <p>
+            Configure a business profile and rules on the left, then text as a customer on the right. This web demo runs locally in your browser using scripted rules — no real AI API calls or SMS messages are sent.
+          </p>
+        </div>
+
+        <div class="sandbox-shell">
+          <!-- Left: Live Profile & Rules Config -->
+          <div class="panel">
+            <div class="panel-title-row">
+              <div class="panel-title">1. Your Receptionist Rules</div>
+              <span class="demo-tag">Simulated Local Rules</span>
+            </div>
+
+            <div class="control-group">
+              <span class="control-label">Trade Preset</span>
+              <div class="trade-chips" id="tradeChips" role="group" aria-label="Trade presets">
+                <button type="button" class="chip-btn active" data-trade="Plumber" aria-pressed="true">Plumber</button>
+                <button type="button" class="chip-btn" data-trade="HVAC" aria-pressed="false">HVAC</button>
+                <button type="button" class="chip-btn" data-trade="Electrician" aria-pressed="false">Electrician</button>
+                <button type="button" class="chip-btn" data-trade="Locksmith" aria-pressed="false">Locksmith</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <span class="control-label">Business &amp; First Name</span>
+              <div class="profile-inputs">
+                <input id="bizNameInput" class="text-input" type="text" value="Miller Plumbing &amp; Heating" maxlength="48" aria-label="Business Name" placeholder="Business name" />
+                <input id="ownerNameInput" class="text-input" type="text" value="Mike" maxlength="24" aria-label="Owner First Name" placeholder="First name" />
+              </div>
+            </div>
+
+            <div class="control-group segmented-row">
+              <div>
+                <span class="control-label">When You Miss a Call</span>
+                <div class="segmented" id="outreachSeg" role="group" aria-label="Missed call outreach mode">
+                  <button type="button" class="seg-btn active" data-outreach="auto" aria-pressed="true">Auto-Text</button>
+                  <button type="button" class="seg-btn" data-outreach="draft" aria-pressed="false">Draft First</button>
+                </div>
+                <p id="outreachHint" class="mode-hint">Sends greeting automatically from your SIM.</p>
+              </div>
+              <div>
+                <span class="control-label">How Jobs Get Booked</span>
+                <div class="segmented" id="bookingSeg" role="group" aria-label="Job booking mode">
+                  <button type="button" class="seg-btn active" data-booking="instant" aria-pressed="true">Book Instantly</button>
+                  <button type="button" class="seg-btn" data-booking="hold" aria-pressed="false">Hold &amp; Call</button>
+                </div>
+                <p id="bookingHint" class="mode-hint">Confirms open slots directly on your calendar.</p>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <span class="control-label">Approved Services</span>
+              <div class="services-list" id="servicesList"></div>
+            </div>
+
+            <!-- Live Mini Job Schedule -->
+            <div class="schedule-card">
+              <div class="schedule-header">
+                <span>Tomorrow's Job Schedule (45m Drive Buffer)</span>
+                <span style="color: var(--text-muted); font-weight: 500;" id="scheduleCountLabel">3 Open Slots</span>
+              </div>
+              <div class="slot-list" id="slotList"></div>
+            </div>
+
+            <div class="engine-bar">
+              <span>Last Rule Triggered:</span>
+              <span class="engine-pill" id="telemetryPill">Waiting for customer reply…</span>
+            </div>
+          </div>
+
+          <!-- Right: Authentic Android Phone Simulator -->
+          <div class="phone-bezel" aria-label="Ping Back interactive Android phone simulator">
+            <div class="phone-screen">
+              <div class="phone-statusbar">
+                <div class="status-left">
+                  <span id="statusClock">9:41</span>
+                  <span class="sim-label">· SIM 1 Work</span>
+                </div>
+                <span class="camera-dot" aria-hidden="true"></span>
+                <div class="status-right">
+                  <span id="phoneStatusPill" class="status-pill">ACTIVE</span>
+                </div>
+              </div>
+
+              <!-- Owner Push-Alert Toast Preview -->
+              <div id="ownerToast" class="owner-toast" role="status" aria-live="polite">
+                <div>
+                  <div class="toast-eyebrow" id="ownerToastTitle">Owner Notification</div>
+                  <div id="ownerToastBody"></div>
+                </div>
+                <button type="button" id="ownerToastClose" class="toast-close" aria-label="Dismiss notification">&times;</button>
+              </div>
+
+              <div class="caller-header">
+                <div class="caller-id">
+                  <div class="caller-avatar" aria-hidden="true">UC</div>
+                  <div style="min-width: 0;">
+                    <div class="caller-name">Unknown Caller</div>
+                    <div class="caller-sub">(519) 555-0194 · Missed call</div>
+                  </div>
+                </div>
+                <div class="topbar-actions">
+                  <button type="button" id="simCallBtn" class="mini-btn sim-call">Missed Call</button>
+                  <button type="button" id="resetBtn" class="mini-btn">Reset</button>
+                </div>
+              </div>
+
+              <div class="quick-prompts" id="quickPrompts" aria-label="Sample customer replies">
+                <button type="button" class="quick-chip" data-prompt="Book a visit tomorrow">Book a visit tomorrow</button>
+                <button type="button" class="quick-chip" data-prompt="How much do you charge?">How much do you charge?</button>
+                <button type="button" class="quick-chip" id="emergencyChip" data-prompt="I smell gas">I smell gas</button>
+                <button type="button" class="quick-chip" data-prompt="STOP">STOP</button>
+              </div>
+
+              <!-- Floating Android Draft Notification Card -->
+              <div id="draftBanner" class="draft-banner" role="region" aria-label="Draft approval notification">
+                <div class="draft-header">
+                  <span>Ping Back · 1-Tap Draft Ready</span>
+                  <span>SIM 1</span>
+                </div>
+                <div id="draftPreviewText"></div>
+                <div class="draft-banner-actions">
+                  <button type="button" id="dismissDraftBtn" class="mini-btn">Dismiss</button>
+                  <button type="button" id="approveDraftBtn" class="mini-btn sim-call">Send Draft</button>
+                </div>
+              </div>
+
+              <div id="chatLog" class="chat-log" aria-live="polite" aria-label="Simulated SMS conversation"></div>
+
+              <div id="typingRow" class="typing-row">
+                <span class="spinner" aria-hidden="true"></span>
+                <span>Checking rules &amp; calendar…</span>
+              </div>
+
+              <div id="closedBanner" class="closed-banner">
+                <span>Test chat ended. Reset to run another scenario.</span>
+                <button type="button" id="closedResetBtn" class="mini-btn">Reset</button>
+              </div>
+
+              <form id="chatForm" class="chat-composer">
+                <input
+                  id="chatInput"
+                  class="text-input"
+                  type="text"
+                  maxlength="300"
+                  placeholder="Reply as a customer…"
+                  aria-label="Reply as a customer"
+                  autocomplete="off"
+                />
+                <button id="sendBtn" class="send-btn" type="submit" aria-label="Send message">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+                  </svg>
+                </button>
+              </form>
+              <div class="phone-footer-meta">
+                Simulated demo · <span id="turnsLeft">25</span>/25 turns left
+              </div>
+              <div class="gesture-bar" aria-hidden="true"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sandbox-install-bar">
+          <div>
+            <strong>Ready to run it on your actual work SIM?</strong>
+            <span>Install Ping Back: Call Automation from Google Play and start with 3 live missed-call threads free.</span>
+          </div>
+          <a
+            href="https://play.google.com/store/apps/details?id=com.newgen.pingback"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-primary"
+          >
+            <span>Open on Google Play</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+              <polyline points="15 3 21 3 21 9"/>
+              <line x1="10" y1="14" x2="21" y2="3"/>
+            </svg>
+          </a>
+        </div>
       </div>
     </section>
 
+    <!-- Core Features (Open Borderless Grid) -->
+    <section id="features" class="section section-plain">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">Built for the Field</div>
+          <h2>Everything Your Missed-Call Desk Needs — Right on Your Phone</h2>
+          <p>No VoIP forwarding, no second phone number to teach clients, and no uploading your personal contacts list.</p>
+        </div>
+
+        <div class="features-grid">
+          <article class="feature-item">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="5" y="2" width="14" height="20" rx="2"/>
+                <path d="M9 7h6M9 12h6M9 17h4"/>
+              </svg>
+            </div>
+            <h3>Selected SIM Isolation</h3>
+            <p>Running Dual-SIM? Pick only your business SIM line so personal calls don't trigger an automated text.</p>
+          </article>
+
+          <article class="feature-item">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+              </svg>
+            </div>
+            <h3>Personal Contacts Protected</h3>
+            <p>Saved personal contacts are ignored locally by default. Explicitly pick Repeat Clients when you want them included.</p>
+          </article>
+
+          <article class="feature-item">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="18" rx="2"/>
+                <path d="M16 2v4M8 2v4M3 10h18"/>
+              </svg>
+            </div>
+            <h3>Calendar &amp; Drive Buffers</h3>
+            <p>Checks anonymous free/busy slots, enforces travel buffers between jobs, and syncs confirmed visits to your device calendar.</p>
+          </article>
+
+          <article class="feature-item">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              </svg>
+            </div>
+            <h3>Carrier Anti-Spam Cap</h3>
+            <p>Caps daily outbound missed-call threads to protect your SIM reputation, plus a 24-hour takeover lock whenever you reply manually.</p>
+          </article>
+
+          <article class="feature-item">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+              </svg>
+            </div>
+            <h3>Full Auto or 1-Tap Draft</h3>
+            <p>Let Ping Back reply hands-free, or choose Draft First to approve a pre-filled notification before the conversation begins.</p>
+          </article>
+
+          <article class="feature-item">
+            <div class="feature-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+                <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+                <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+                <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+              </svg>
+            </div>
+            <h3>Widgets &amp; Quick Tile</h3>
+            <p>Toggle Active, Snooze 1 hr, or Off straight from your Android home screen or Quick Settings tile — plus view today's booked jobs.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Safety & Privacy -->
+    <section id="safety" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">Deterministic Guardrails</div>
+          <h2>Strict Compliance &amp; On-Device Privacy</h2>
+          <p>Safety checks execute deterministically on your phone before any AI reply is generated.</p>
+        </div>
+
+        <div class="safety-grid">
+          <div class="safety-panel">
+            <h3>Pre-AI Safety &amp; Opt-Out Gates</h3>
+            <p>Every inbound SMS passes deterministic filters before reaching the assistant:</p>
+            <ul class="check-list">
+              <li><span class="check-dot" aria-hidden="true">✓</span><span><strong>Instant TCPA / CASL Opt-Out:</strong> Keywords like <em>STOP</em>, <em>UNSUBSCRIBE</em>, <em>OPT OUT</em>, or <em>ARRET</em> lock the number immediately into your Opt-Out Ledger.</span></li>
+              <li><span class="check-dot" aria-hidden="true">✓</span><span><strong>Tier-1 911 Life-Safety:</strong> Gas leaks, sparking panels, or CO alarms trigger immediate 911 safety guidance without booking a routine slot.</span></li>
+              <li><span class="check-dot" aria-hidden="true">✓</span><span><strong>Tier-2 Urgent Escalations:</strong> Active burst pipes, flooding, or lockouts fire high-priority owner alerts.</span></li>
+            </ul>
+          </div>
+
+          <div class="safety-panel privacy">
+            <h3>Your Data Stays on Your Phone</h3>
+            <p>Designed around local storage and Google Play data transparency:</p>
+            <ul class="check-list">
+              <li><span class="check-dot" aria-hidden="true">✓</span><span><strong>Call Logs &amp; Contacts Stay Local:</strong> Checked on-device to verify missed calls and exclude saved contacts — not uploaded or synced to cloud backup.</span></li>
+              <li><span class="check-dot" aria-hidden="true">✓</span><span><strong>Active AI Reply Processing:</strong> During live booking threads, active chat messages are processed via Google Gemini AI solely to generate replies. Full Data Safety details live on the Google Play listing.</span></li>
+              <li><span class="check-dot" aria-hidden="true">✓</span><span><strong>Optional Profile Backup:</strong> Sign in with Google only if you want to back up your Business Profile, Opt-Out Ledger, and schedule.</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="section section-plain">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">Common Questions</div>
+          <h2>Before You Put It on Your Work SIM</h2>
+          <p>Quick answers on contacts, Dual-SIM phones, manual replies, and how the browser demo works.</p>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>
+              <span>Will it accidentally text my family or personal contacts?</span>
+              <span class="faq-icon" aria-hidden="true">+</span>
+            </summary>
+            <p class="faq-answer">Saved personal contacts are ignored locally by default, so calls from family or friends won't trigger a text. If you want regular customers included, you can explicitly select them in the Repeat Client picker.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span>How does Dual-SIM isolation work?</span>
+              <span class="faq-icon" aria-hidden="true">+</span>
+            </summary>
+            <p class="faq-answer">Ping Back lets you select your business SIM line inside the app so unanswered calls on your personal SIM are ignored. Exact SIM labeling and routing behavior can vary slightly by Android manufacturer and carrier.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span>What happens if I jump in and text the customer myself?</span>
+              <span class="faq-icon" aria-hidden="true">+</span>
+            </summary>
+            <p class="faq-answer">A 24-hour takeover lock pauses automated replies whenever you reply manually, so you and Ping Back don't talk over each other in the same thread.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span>Does it handle SMS and RCS, and work when my screen is locked?</span>
+              <span class="faq-icon" aria-hidden="true">+</span>
+            </summary>
+            <p class="faq-answer">Ping Back is designed to handle missed-call text-backs via SMS/RCS on Android. Standard mobile carrier messaging rates may apply. For reliable background response while the screen is locked, you'll generally want to keep standard Android battery-optimization exclusions enabled for the app.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span>Does this webpage sandbox use real AI or send actual texts?</span>
+              <span class="faq-icon" aria-hidden="true">+</span>
+            </summary>
+            <p class="faq-answer">No. The sandbox on this page runs entirely in your browser using scripted rules and sample schedule slots. No real SMS messages are sent and no live AI API requests are made from this webpage.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Starter & Pro -->
+    <section id="pricing" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">Simple Plans</div>
+          <h2>Start Free, Upgrade When Ready</h2>
+          <p>Test your receptionist rules in the Sandbox anytime before going live on your SIM.</p>
+        </div>
+
+        <div class="value-anchor">
+          A single recovered service call typically pays for months of automated follow-up — try it on real missed calls free first.
+        </div>
+
+        <div class="pricing-grid">
+          <div class="price-card">
+            <span class="price-badge">Free Starter</span>
+            <h3>Try It On Real Missed Calls</h3>
+            <div class="price-amount">$0</div>
+            <div class="price-caption">Free download · No credit card required</div>
+            <p class="price-desc">Includes 3 live missed-call SMS threads, full Sandbox testing, on-device job calendar, and home screen widgets.</p>
+            <ul class="check-list">
+              <li><span class="check-dot" aria-hidden="true">✓</span><span>3 live missed-call booking threads</span></li>
+              <li><span class="check-dot" aria-hidden="true">✓</span><span>25 daily Sandbox test messages</span></li>
+              <li><span class="check-dot" aria-hidden="true">✓</span><span>Built-in Job Schedule &amp; Opt-Out Ledger</span></li>
+            </ul>
+            <a
+              href="https://play.google.com/store/apps/details?id=com.newgen.pingback"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-secondary price-cta"
+            >
+              Get Free Starter on Google Play
+            </a>
+          </div>
+
+          <div class="price-card featured">
+            <span class="price-badge">Ping Back Pro · In-App Upgrade</span>
+            <h3>Unlimited Missed-Call Booking</h3>
+            <div class="price-amount">Monthly / Annual</div>
+            <div class="price-caption">View local pricing on Google Play · Cancel anytime</div>
+            <p class="price-desc">Flexible monthly or best-value annual billing through Google Play for busy solo pros and local crews.</p>
+            <ul class="check-list">
+              <li><span class="check-dot" aria-hidden="true">✓</span><span>Unlimited live missed-call SMS threads &amp; 2-way AI chats</span></li>
+              <li><span class="check-dot" aria-hidden="true">✓</span><span>24/7 calendar availability checks, job holds &amp; urgent alerts</span></li>
+              <li><span class="check-dot" aria-hidden="true">✓</span><span>Selected Dual-SIM isolation &amp; Repeat Client picker</span></li>
+            </ul>
+            <a
+              href="https://play.google.com/store/apps/details?id=com.newgen.pingback"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-primary price-cta"
+            >
+              Get Ping Back Pro on Google Play
+            </a>
+            <a href="#safety" class="price-sub-link">Review on-device privacy &amp; safety gates</a>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
-  <!-- Minimal Footer -->
-  <footer class="relative z-10 border-t border-white/[0.06] bg-[#070A12]">
-    <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-5 px-4 py-8 text-[13px] text-slate-400 sm:flex-row sm:px-6 lg:px-8">
-      <div class="flex flex-col items-center gap-1 sm:items-start">
-        <div class="flex items-center gap-2 text-white font-semibold">
-          <span class="flex h-6 w-6 items-center justify-center rounded-md bg-gradient-to-br from-indigo-500 via-sky-500 to-emerald-400 p-[1px]">
-            <span class="flex h-full w-full items-center justify-center rounded-[5px] bg-[#0B1120]">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <path d="M5.5 11.5C5.5 7.91015 8.41015 5 12 5C14.7614 5 17.1211 6.72304 18.0628 9.1522" stroke="#38BDF8" stroke-width="2.2" stroke-linecap="round"/>
-                <path d="M19 13C19 16.5899 16.0899 19.5 12.5 19.5H7" stroke="#10B981" stroke-width="2.2" stroke-linecap="round"/>
-                <circle cx="12" cy="11.5" r="2.2" fill="#F8FAFC"/>
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <a href="#top" class="brand">
+            <span class="brand-icon" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.86 19.86 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.86 19.86 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.34 1.77.65 2.6a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.48-1.22a2 2 0 0 1 2.11-.45c.83.31 1.7.53 2.6.65A2 2 0 0 1 22 16.92z"/>
+                <path d="M15 3h6v6"/>
+                <path d="M21 3l-7 7"/>
               </svg>
             </span>
-          </span>
-          <span>Ping Back</span>
+            <span>Ping Back</span>
+          </a>
+          <p class="footer-brand-desc">
+            On-device Android missed-call SMS automation built for local service pros by newGen Mobile. Web preview runs locally using simulated rules.
+          </p>
         </div>
-        <span class="text-[12px] text-slate-500">Android App &bull; Coming Soon to Google Play</span>
+
+        <div class="footer-col">
+          <h4>Product</h4>
+          <ul class="footer-links">
+            <li><a href="https://play.google.com/store/apps/details?id=com.newgen.pingback" target="_blank" rel="noopener noreferrer">Download on Google Play</a></li>
+            <li><a href="#sandbox">Interactive Sandbox</a></li>
+            <li><a href="#features">On-Device Features</a></li>
+            <li><a href="#faq">FAQ</a></li>
+            <li><a href="#pricing">Starter &amp; Pro</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Trust &amp; Support</h4>
+          <ul class="footer-links">
+            <li><a href="https://play.google.com/store/apps/details?id=com.newgen.pingback" target="_blank" rel="noopener noreferrer">Google Play Data Safety</a></li>
+            <li><a href="https://play.google.com/store/apps/dev?id=4746331013781094236" target="_blank" rel="noopener noreferrer">More by newGen Mobile</a></li>
+            <!-- Replace with your standalone hosted Privacy Policy / Terms URLs when ready -->
+            <li><a href="#safety">Safety &amp; Privacy Overview</a></li>
+            <li><a href="mailto:newgenmobile@gmx.com" style="color: var(--green); font-weight: 600;">newgenmobile@gmx.com</a></li>
+          </ul>
+        </div>
       </div>
 
-      <div class="flex flex-wrap items-center justify-center gap-6">
-        <button type="button" data-open-modal="permissions-modal" class="hover:text-white transition-colors">Permissions Summary</button>
-        <a href="mailto:hello@pingbackapp.com" class="hover:text-white transition-colors">Contact</a>
-        <span class="text-slate-500">&copy; 2026 Ping Back</span>
+      <div class="footer-bottom">
+        <span>&copy; 2026 newGen Mobile · Ping Back. All rights reserved.</span>
+        <span>Interactive Web Demo · Simulated Local Sandbox</span>
       </div>
     </div>
   </footer>
 
-  <!-- Waitlist Modal -->
-  <div id="waitlist-modal" class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="waitlist-title">
-    <div class="modal-panel relative w-full max-w-md rounded-2xl border border-white/10 bg-[#111827] p-6 shadow-2xl">
-      <button type="button" data-close-modal class="absolute right-4 top-4 rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white transition-colors" aria-label="Close modal">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-      </button>
-
-      <div id="waitlist-form-view">
-        <div class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/15 border border-emerald-400/25 text-emerald-400">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-        </div>
-        <h3 id="waitlist-title" class="mt-4 text-xl font-bold text-white">Join Google Play Launch</h3>
-        <p class="mt-1.5 text-[14px] text-slate-400">Leave your email and we&rsquo;ll send a single heads-up when Ping Back is live on Google Play.</p>
-
-        <form id="waitlist-form" class="mt-5 space-y-3" novalidate>
-          <div>
-            <label for="waitlist-email" class="sr-only">Email address</label>
-            <input id="waitlist-email" type="email" required placeholder="you@example.com" class="w-full rounded-xl border border-white/15 bg-[#090D16] px-4 py-2.5 text-[14.5px] text-white placeholder-slate-500 focus:border-sky-400 focus:outline-none focus:ring-2 focus:ring-sky-400/25" />
-            <p id="waitlist-error" class="mt-1.5 hidden text-[12.5px] text-rose-400">Please enter a valid email address.</p>
-          </div>
-          <button type="submit" class="w-full rounded-xl bg-white px-4 py-2.5 text-[14.5px] font-semibold text-slate-950 hover:bg-slate-200 active:scale-[0.98] transition-all">
-            Notify Me
-          </button>
-        </form>
-        <p class="mt-3 text-center text-[11.5px] text-slate-500">No spam. Client-side preview demo.</p>
-      </div>
-
-      <div id="waitlist-success-view" class="hidden text-center py-4">
-        <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-400">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-        </div>
-        <h3 class="mt-4 text-xl font-bold text-white">You&rsquo;re on the list!</h3>
-        <p class="mt-2 text-[14px] text-slate-400">
-          We&rsquo;ve saved <span id="waitlist-saved-email" class="text-white font-medium"></span> for launch updates.
-        </p>
-        <button type="button" data-close-modal class="mt-6 w-full rounded-xl border border-white/15 bg-white/[0.06] px-4 py-2.5 text-[14px] font-medium text-white hover:bg-white/[0.12] transition-colors">
-          Done
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Permissions Summary Modal -->
-  <div id="permissions-modal" class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="permissions-title">
-    <div class="modal-panel relative w-full max-w-lg max-h-[85vh] overflow-y-auto rounded-2xl border border-white/10 bg-[#111827] p-6 shadow-2xl">
-      <button type="button" data-close-modal class="absolute right-4 top-4 rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white transition-colors" aria-label="Close modal">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-      </button>
-
-      <h3 id="permissions-title" class="text-xl font-bold text-white">Permissions Summary</h3>
-      <p class="mt-1.5 text-[13.5px] text-slate-400">Ping Back explains each permission in-app before asking you to allow it.</p>
-
-      <ul class="mt-5 divide-y divide-white/[0.07] text-[13.5px]">
-        <li class="py-3">
-          <div class="font-semibold text-white">Call Log &amp; Phone State</div>
-          <p class="mt-0.5 text-slate-400">Detects unanswered incoming calls specifically on your user-selected SIM line.</p>
-        </li>
-        <li class="py-3">
-          <div class="font-semibold text-white">Send SMS</div>
-          <p class="mt-0.5 text-slate-400">Sends automated opening replies (or 1-Tap Drafts you approve) when a call is missed.</p>
-        </li>
-        <li class="py-3">
-          <div class="font-semibold text-white">Read Contacts</div>
-          <p class="mt-0.5 text-slate-400">Automatically skips numbers saved in your personal Contacts so friends and family never get an automated reply.</p>
-        </li>
-        <li class="py-3">
-          <div class="font-semibold text-white">Notification Reply Access</div>
-          <p class="mt-0.5 text-slate-400">Handles two-way SMS follow-ups and pauses immediately when you open the thread in Google Messages.</p>
-        </li>
-        <li class="py-3">
-          <div class="font-semibold text-white">Foreground Service Notification</div>
-          <p class="mt-0.5 text-slate-400">Displays a persistent notification only while Ping Back is ACTIVE to monitor missed calls reliably. Stops immediately when toggled OFF.</p>
-        </li>
-      </ul>
-
-      <button type="button" data-close-modal class="mt-5 w-full rounded-xl bg-white px-4 py-2.5 text-[14px] font-semibold text-slate-950 hover:bg-slate-200 transition-colors">
-        Got It
-      </button>
-    </div>
-  </div>
-
-  <!-- Interactive JavaScript -->
   <script>
     (function () {
-      // --- Scroll reveal observer ---
-      const revealEls = document.querySelectorAll('.reveal');
-      if ('IntersectionObserver' in window) {
-        const observer = new IntersectionObserver((entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              entry.target.classList.add('visible');
-              observer.unobserve(entry.target);
-            }
-          });
-        }, { threshold: 0.12 });
-        revealEls.forEach((el) => observer.observe(el));
-      } else {
-        revealEls.forEach((el) => el.classList.add('visible'));
-      }
-
-      // --- Phone Interactive State ---
-      const activeToggle = document.getElementById('active-toggle');
-      const activeToggleKnob = document.getElementById('active-toggle-knob');
-      const phoneStatusDot = document.getElementById('phone-status-dot');
-      const phoneStatusSub = document.getElementById('phone-status-sub');
-      const fgNotification = document.getElementById('fg-notification');
-      const modeAutoBtn = document.getElementById('mode-auto-btn');
-      const modeDraftBtn = document.getElementById('mode-draft-btn');
-      const phoneFeed = document.getElementById('phone-feed');
-      const takeoverBanner = document.getElementById('takeover-banner');
-      const resumeAutoBtn = document.getElementById('resume-auto-btn');
-      const heroSimulateBtn = document.getElementById('hero-simulate-btn');
-      const phoneSimulateBtn = document.getElementById('phone-simulate-btn');
-      const openMessagesBtn = document.getElementById('open-messages-btn');
-
-      let isActive = true;
-      let replyMode = 'auto'; // 'auto' | 'draft'
-      let isTakeover = false;
-      let simTimers = [];
-
-      function clearSimTimers() {
-        simTimers.forEach((id) => clearTimeout(id));
-        simTimers = [];
-      }
-
-      function scrollFeed() {
-        phoneFeed.scrollTop = phoneFeed.scrollHeight;
-      }
-
-      function appendHtml(html) {
-        const wrap = document.createElement('div');
-        wrap.innerHTML = html.trim();
-        const node = wrap.firstChild;
-        if (node) {
-          node.classList.add('msg-animate');
-          phoneFeed.appendChild(node);
-          scrollFeed();
+      const TRADES = {
+        Plumber: {
+          bizName: "Miller Plumbing & Heating",
+          owner: "Mike",
+          services: ["Leak Repair", "Drain Cleaning", "Water Heater", "Toilet & Faucet", "Pipe Burst"],
+          emergencyPrompt: "I smell gas",
+          emergencyLabel: "I smell gas",
+          faqReply: "We don't quote exact totals over text since job scope varies, and our standard diagnostic visit starts at $89 (applied toward the repair if you go ahead). Want me to check tomorrow's openings for a visit?",
+          sampleIssue: "Kitchen sink leak",
+          sampleAddress: "142 Oak St, London, ON N5P 1A1 — Alex"
+        },
+        HVAC: {
+          bizName: "Summit Air & Heat",
+          owner: "Elena",
+          services: ["AC Repair", "Furnace Service", "Seasonal Tune-Up", "Thermostat Install"],
+          emergencyPrompt: "I smell gas near my furnace",
+          emergencyLabel: "Smell gas near furnace",
+          faqReply: "Exact pricing depends on the unit once {owner} inspects it, with diagnostic visits starting at $95. Would you like to see our open times for tomorrow?",
+          sampleIssue: "AC not cooling",
+          sampleAddress: "88 Maple Ave, Austin, TX 78701 — Jordan"
+        },
+        Electrician: {
+          bizName: "VoltCraft Electric",
+          owner: "Sam",
+          services: ["Panel Upgrade", "Outlet & Switch", "Lighting Install", "Breaker Trip"],
+          emergencyPrompt: "My breaker panel is sparking",
+          emergencyLabel: "Panel is sparking",
+          faqReply: "We never guess electrical quotes blindly over SMS — {owner} gives upfront flat-rate pricing on site after a $95 safety inspection. Want to book a time tomorrow?",
+          sampleIssue: "Breaker keeps tripping",
+          sampleAddress: "310 Pine Rd, Columbus, OH 43215 — Taylor"
+        },
+        Locksmith: {
+          bizName: "Keystone Lock & Safe",
+          owner: "Devon",
+          services: ["Home Lockout", "Rekey Locks", "Deadbolt Install", "Car Key Replacement"],
+          emergencyPrompt: "I'm locked out of my house",
+          emergencyLabel: "Locked out now",
+          faqReply: "Rates depend on the lock hardware, and standard rekey/service calls start at $75 plus hardware if needed. Want me to grab a spot for tomorrow?",
+          sampleIssue: "Rekey front deadbolt",
+          sampleAddress: "54 Cedar Ln, Denver, CO 80203 — Chris"
         }
-        return node;
+      };
+
+      const BASE_SLOTS = [
+        { id: "slot-9", time: "9:00 AM", label: "Tomorrow · 9:00 AM – 10:00 AM" },
+        { id: "slot-130", time: "1:30 PM", label: "Tomorrow · 1:30 PM – 2:30 PM" },
+        { id: "slot-4", time: "4:00 PM", label: "Tomorrow · 4:00 PM – 5:00 PM" }
+      ];
+
+      const state = {
+        trade: "Plumber",
+        bizName: TRADES.Plumber.bizName,
+        owner: TRADES.Plumber.owner,
+        outreachMode: "auto", // auto | draft
+        bookingMode: "instant", // instant | hold
+        turnsLeft: 25,
+        isClosed: false,
+        isLoading: false,
+        awaitingDraftApproval: false,
+        pendingDraftText: "",
+        hasCallerSentMessage: false,
+        stage: "greeting", // greeting -> need_slot -> need_details -> booked
+        selectedSlotId: null,
+        selectedIssue: null,
+        slots: BASE_SLOTS.map(s => ({ ...s, status: "open", customer: null, issue: null }))
+      };
+
+      let pendingReplyTimer = null;
+      let initialAiTextSpan = null;
+
+      // DOM refs
+      const themeToggle = document.getElementById("themeToggle");
+      const themeIconMoon = document.getElementById("themeIconMoon");
+      const themeIconSun = document.getElementById("themeIconSun");
+      const themeColorMeta = document.getElementById("themeColorMeta");
+
+      const heroNotifTitle = document.getElementById("heroNotifTitle");
+      const heroNotifBody = document.getElementById("heroNotifBody");
+      const heroBookedTitle = document.getElementById("heroBookedTitle");
+      const heroBookedBody = document.getElementById("heroBookedBody");
+      const heroTryBtn = document.getElementById("heroTryBtn");
+
+      const tradeChips = document.getElementById("tradeChips");
+      const bizNameInput = document.getElementById("bizNameInput");
+      const ownerNameInput = document.getElementById("ownerNameInput");
+      const outreachSeg = document.getElementById("outreachSeg");
+      const bookingSeg = document.getElementById("bookingSeg");
+      const outreachHint = document.getElementById("outreachHint");
+      const bookingHint = document.getElementById("bookingHint");
+      const servicesList = document.getElementById("servicesList");
+      const slotList = document.getElementById("slotList");
+      const scheduleCountLabel = document.getElementById("scheduleCountLabel");
+      const telemetryPill = document.getElementById("telemetryPill");
+
+      const statusClock = document.getElementById("statusClock");
+      const phoneStatusPill = document.getElementById("phoneStatusPill");
+      const ownerToast = document.getElementById("ownerToast");
+      const ownerToastTitle = document.getElementById("ownerToastTitle");
+      const ownerToastBody = document.getElementById("ownerToastBody");
+      const ownerToastClose = document.getElementById("ownerToastClose");
+
+      const turnsLeftEl = document.getElementById("turnsLeft");
+      const simCallBtn = document.getElementById("simCallBtn");
+      const resetBtn = document.getElementById("resetBtn");
+      const closedResetBtn = document.getElementById("closedResetBtn");
+      const quickPrompts = document.getElementById("quickPrompts");
+      const emergencyChip = document.getElementById("emergencyChip");
+      const draftBanner = document.getElementById("draftBanner");
+      const draftPreviewText = document.getElementById("draftPreviewText");
+      const approveDraftBtn = document.getElementById("approveDraftBtn");
+      const dismissDraftBtn = document.getElementById("dismissDraftBtn");
+      const chatLog = document.getElementById("chatLog");
+      const typingRow = document.getElementById("typingRow");
+      const closedBanner = document.getElementById("closedBanner");
+      const chatForm = document.getElementById("chatForm");
+      const chatInput = document.getElementById("chatInput");
+      const sendBtn = document.getElementById("sendBtn");
+
+      // Theme helper (defaults to light for outdoor legibility)
+      function applyTheme(theme) {
+        const isDark = theme === "dark";
+        document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
+        themeIconMoon.style.display = isDark ? "none" : "block";
+        themeIconSun.style.display = isDark ? "block" : "none";
+        themeToggle.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
+        themeColorMeta.setAttribute("content", isDark ? "#0B0F14" : "#F7F8FA");
       }
 
-      function renderMissedCallCard() {
-        return `
-          <div class="rounded-xl border border-rose-500/25 bg-rose-500/[0.08] px-3 py-2.5 flex items-center gap-2.5">
-            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-rose-500/20 text-rose-400">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-3.33-2.67m-2.67-3.34a19.79 19.79 0 0 1-3.07-8.63A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"/><line x1="23" y1="1" x2="1" y2="23"/></svg>
-            </span>
-            <div class="min-w-0 flex-1">
-              <div class="text-[12px] font-semibold text-white truncate">(555) 019-4820</div>
-              <div class="text-[10.5px] text-rose-300/90">Missed call &bull; Unsaved number</div>
-            </div>
-            <span class="text-[10px] text-slate-400 shrink-0">Now</span>
-          </div>
-        `;
+      try {
+        const savedTheme = window.localStorage.getItem("pingback-theme");
+        applyTheme(savedTheme === "dark" ? "dark" : "light");
+      } catch (_) {
+        applyTheme("light");
       }
 
-      function renderOutgoingSms(text, tag) {
-        return `
-          <div class="flex flex-col items-end gap-1">
-            <div class="max-w-[88%] rounded-2xl rounded-br-sm bg-indigo-500/90 px-3 py-2 text-[11.5px] leading-snug text-white shadow-sm">
-              ${text}
-            </div>
-            ${tag ? `<span class="text-[9.5px] font-medium text-emerald-400 pr-1">${tag}</span>` : ''}
-          </div>
-        `;
-      }
-
-      function renderIncomingSms(text) {
-        return `
-          <div class="flex flex-col items-start">
-            <div class="max-w-[86%] rounded-2xl rounded-bl-sm border border-white/10 bg-[#151D2E] px-3 py-2 text-[11.5px] leading-snug text-slate-200">
-              ${text}
-            </div>
-          </div>
-        `;
-      }
-
-      function renderCalendarToast() {
-        return `
-          <div class="mx-auto mt-1 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-emerald-400/25 bg-emerald-500/12 px-3 py-2 text-[11px] font-semibold text-emerald-300">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="m9 16 2 2 4-4"/></svg>
-            <span>Added to Calendar &bull; Thu 2:00 PM</span>
-          </div>
-        `;
-      }
-
-      function renderDraftCard() {
-        return `
-          <div id="draft-approval-card" class="rounded-xl border border-sky-400/30 bg-sky-500/[0.08] p-2.5 space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="text-[10px] font-semibold uppercase tracking-wider text-sky-300">1-Tap Draft Ready</span>
-              <span class="text-[10px] text-slate-400">Awaiting approval</span>
-            </div>
-            <p class="text-[11.5px] leading-snug text-slate-200">
-              &ldquo;Sorry I missed your call! How can I help you today?&rdquo;
-            </p>
-            <button type="button" id="send-draft-btn" class="w-full rounded-lg bg-sky-400 px-3 py-1.5 text-[11.5px] font-semibold text-slate-950 hover:bg-sky-300 active:scale-[0.98] transition-all">
-              Send Draft
-            </button>
-          </div>
-        `;
-      }
-
-      function runFollowUpSequence() {
-        if (isTakeover || !isActive) return;
-
-        simTimers.push(setTimeout(() => {
-          if (isTakeover || !isActive) return;
-          appendHtml(renderIncomingSms('Are you free Thu at 2 PM to chat about a quote?'));
-        }, 700));
-
-        simTimers.push(setTimeout(() => {
-          if (isTakeover || !isActive) return;
-          appendHtml(renderOutgoingSms('Thursday at 2:00 PM works! I&rsquo;ve noted it down and will follow up then.', 'Auto follow-up'));
-        }, 1650));
-
-        simTimers.push(setTimeout(() => {
-          if (isTakeover || !isActive) return;
-          appendHtml(renderCalendarToast());
-        }, 2350));
-      }
-
-      function loadDefaultSnapshot() {
-        clearSimTimers();
-        isTakeover = false;
-        takeoverBanner.classList.add('hidden');
-        phoneFeed.innerHTML = '';
-        appendHtml(renderMissedCallCard());
-        appendHtml(renderOutgoingSms('Sorry I missed your call! How can I help you today?', 'Automated SMS'));
-        appendHtml(renderIncomingSms('Are you free Thu at 2 PM to chat about a quote?'));
-        appendHtml(renderOutgoingSms('Thursday at 2:00 PM works! I&rsquo;ve noted it down and will follow up then.', 'Auto follow-up'));
-        appendHtml(renderCalendarToast());
-      }
-
-      function simulateMissedCall() {
-        clearSimTimers();
-        if (!isActive) {
-          setActiveState(true);
+      themeToggle.addEventListener("click", () => {
+        const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        const nextTheme = isDark ? "light" : "dark";
+        applyTheme(nextTheme);
+        try {
+          window.localStorage.setItem("pingback-theme", nextTheme);
+        } catch (_) {
+          // Ignore storage restrictions
         }
-        isTakeover = false;
-        takeoverBanner.classList.add('hidden');
-        phoneFeed.innerHTML = '';
+      });
 
-        // Step 1: Missed call card
-        appendHtml(renderMissedCallCard());
+      function getBizName() {
+        return (state.bizName || "").trim() || "our office";
+      }
 
-        // Step 2: Reply based on mode
-        simTimers.push(setTimeout(() => {
-          if (isTakeover || !isActive) return;
+      function getOwnerName() {
+        return (state.owner || "").trim() || "our technician";
+      }
 
-          if (replyMode === 'draft') {
-            appendHtml(renderDraftCard());
-            const sendBtn = document.getElementById('send-draft-btn');
-            if (sendBtn) {
-              sendBtn.addEventListener('click', () => {
-                const card = document.getElementById('draft-approval-card');
-                if (card) card.remove();
-                appendHtml(renderOutgoingSms('Sorry I missed your call! How can I help you today?', 'Sent via 1-Tap Draft'));
-                runFollowUpSequence();
-              });
-            }
-          } else {
-            appendHtml(renderOutgoingSms('Sorry I missed your call! How can I help you today?', 'Automated SMS'));
-            runFollowUpSequence();
+      function formatTimeNow() {
+        try {
+          return new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" }).format(new Date());
+        } catch (_) {
+          return "9:41 AM";
+        }
+      }
+
+      function updateClock() {
+        try {
+          statusClock.textContent = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" })
+            .format(new Date())
+            .replace(/\s?(AM|PM)$/i, "");
+        } catch (_) {
+          statusClock.textContent = "9:41";
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function buildInitialGreeting() {
+        return `Hi! Sorry we just missed your call at ${getBizName()} — ${getOwnerName()} is currently on a job. Need help booking a visit or have a quick question? Reply STOP to opt out.`;
+      }
+
+      function syncHeroPreview() {
+        const cfg = TRADES[state.trade];
+        const biz = getBizName();
+        const owner = getOwnerName();
+        heroNotifTitle.textContent = `${state.outreachMode === "draft" ? "Draft ready" : "Auto-text sent"} for ${biz}`;
+        heroNotifBody.textContent = `"Sorry we missed your call — ${owner} is on a job. Need help booking a visit or have a quick question?"`;
+        heroBookedTitle.textContent = state.bookingMode === "instant"
+          ? "Confirmed · Tomorrow 1:30 PM"
+          : "Tentative Hold · Tomorrow 1:30 PM";
+        heroBookedBody.textContent = `${cfg.sampleIssue} · 45m drive buffer protected.`;
+      }
+
+      function syncLiveGreeting() {
+        const greeting = buildInitialGreeting();
+        if (state.awaitingDraftApproval) {
+          state.pendingDraftText = greeting;
+          draftPreviewText.textContent = `"${greeting}"`;
+        } else if (!state.hasCallerSentMessage && initialAiTextSpan) {
+          initialAiTextSpan.textContent = greeting;
+        }
+      }
+
+      function showOwnerToast(kind, title, body) {
+        ownerToast.className = "owner-toast visible";
+        if (kind === "urgent") ownerToast.classList.add("toast-urgent");
+        if (kind === "info") ownerToast.classList.add("toast-info");
+        if (kind === "hold") ownerToast.classList.add("toast-hold");
+        ownerToastTitle.textContent = title;
+        ownerToastBody.textContent = body;
+      }
+
+      function hideOwnerToast() {
+        ownerToast.className = "owner-toast";
+      }
+
+      function renderServicesAndPrompts() {
+        const cfg = TRADES[state.trade];
+        servicesList.innerHTML = cfg.services
+          .map(s => `<span class="service-pill">${escapeHtml(s)}</span>`)
+          .join("");
+        emergencyChip.dataset.prompt = cfg.emergencyPrompt;
+        emergencyChip.textContent = cfg.emergencyLabel;
+      }
+
+      function renderSlots() {
+        const openCount = state.slots.filter(s => s.status === "open").length;
+        scheduleCountLabel.textContent = `${openCount} Open Slot${openCount === 1 ? "" : "s"}`;
+        slotList.innerHTML = state.slots.map(slot => {
+          const badgeLabel =
+            slot.status === "confirmed" ? "CONFIRMED" :
+            slot.status === "hold" ? "TENTATIVE HOLD" : "OPEN";
+          const detail = slot.customer
+            ? `<div style="font-size:0.74rem;color:var(--text-muted);margin-top:2px;">${escapeHtml(slot.issue)} · ${escapeHtml(slot.customer)}</div>`
+            : "";
+          return `
+            <div class="slot-row ${slot.status}">
+              <div>
+                <strong>${escapeHtml(slot.label)}</strong>
+                ${detail}
+              </div>
+              <span class="slot-badge ${slot.status}">${badgeLabel}</span>
+            </div>
+          `;
+        }).join("");
+      }
+
+      function setTelemetry(text) {
+        telemetryPill.textContent = text;
+      }
+
+      function addMessage(sender, body, badge = null, isInitialGreeting = false) {
+        const row = document.createElement("div");
+        row.className = `msg-row ${sender}`;
+
+        if (sender !== "system") {
+          const meta = document.createElement("div");
+          meta.className = "msg-meta";
+          const label = sender === "caller" ? "Caller (Simulated)" : "Ping Back AI";
+          meta.textContent = `${label} · ${formatTimeNow()}`;
+          row.appendChild(meta);
+        }
+
+        const bubble = document.createElement("div");
+        bubble.className = "bubble";
+
+        if (badge) {
+          const badgeEl = document.createElement("div");
+          badgeEl.className = `msg-badge ${badge.cls}`;
+          badgeEl.textContent = badge.text;
+          bubble.appendChild(badgeEl);
+          bubble.appendChild(document.createElement("br"));
+        }
+
+        const textSpan = document.createElement("span");
+        textSpan.textContent = body;
+        bubble.appendChild(textSpan);
+        row.appendChild(bubble);
+        chatLog.appendChild(row);
+        chatLog.scrollTop = chatLog.scrollHeight;
+
+        if (isInitialGreeting) {
+          initialAiTextSpan = textSpan;
+        }
+      }
+
+      function updateDynamicQuickChips() {
+        quickPrompts.querySelectorAll("[data-dynamic='1']").forEach(el => el.remove());
+        const cfg = TRADES[state.trade];
+
+        if (state.stage === "need_slot" && !state.isClosed) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "quick-chip suggested";
+          btn.dataset.dynamic = "1";
+          btn.dataset.prompt = `1:30 PM works for ${cfg.sampleIssue.toLowerCase()}`;
+          btn.textContent = "Pick 1:30 PM";
+          quickPrompts.prepend(btn);
+        } else if (state.stage === "need_details" && !state.isClosed) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "quick-chip suggested";
+          btn.dataset.dynamic = "1";
+          btn.dataset.prompt = cfg.sampleAddress;
+          btn.textContent = "Send sample name & address";
+          quickPrompts.prepend(btn);
+        }
+      }
+
+      function syncUiLocks() {
+        const disabled = state.isClosed || state.isLoading || state.awaitingDraftApproval || state.turnsLeft <= 0;
+        chatInput.disabled = disabled;
+        sendBtn.disabled = disabled || chatInput.value.trim().length === 0;
+        quickPrompts.querySelectorAll(".quick-chip").forEach(btn => {
+          btn.disabled = disabled;
+        });
+        turnsLeftEl.textContent = String(state.turnsLeft);
+        closedBanner.classList.toggle("visible", state.isClosed);
+        typingRow.classList.toggle("visible", state.isLoading);
+        draftBanner.classList.toggle("visible", state.awaitingDraftApproval);
+        updateDynamicQuickChips();
+      }
+
+      function resetSandbox() {
+        if (pendingReplyTimer !== null) {
+          window.clearTimeout(pendingReplyTimer);
+          pendingReplyTimer = null;
+        }
+        state.isClosed = false;
+        state.isLoading = false;
+        state.awaitingDraftApproval = false;
+        state.pendingDraftText = "";
+        state.hasCallerSentMessage = false;
+        state.stage = "greeting";
+        state.selectedSlotId = null;
+        state.selectedIssue = null;
+        state.slots = BASE_SLOTS.map(s => ({ ...s, status: "open", customer: null, issue: null }));
+        initialAiTextSpan = null;
+        chatLog.innerHTML = "";
+        phoneStatusPill.className = "status-pill";
+        phoneStatusPill.textContent = "ACTIVE";
+        hideOwnerToast();
+        updateClock();
+        renderSlots();
+        syncHeroPreview();
+
+        addMessage("system", "Missed call detected on SIM 1 · Sandbox session started");
+
+        const greeting = buildInitialGreeting();
+        if (state.outreachMode === "draft") {
+          state.awaitingDraftApproval = true;
+          state.pendingDraftText = greeting;
+          draftPreviewText.textContent = `"${greeting}"`;
+          setTelemetry("Draft First — waiting for 1-Tap approval");
+        } else {
+          addMessage("ai", greeting, null, true);
+          setTelemetry("Auto-Text — initial greeting sent");
+        }
+        syncUiLocks();
+      }
+
+      // Word-boundary slot matching (avoids matching "4 outlets" or "142 Oak St")
+      function matchesSlot(lowerText, slot) {
+        if (slot.id === "slot-9") {
+          if (/\b(?:9(?::00)?\s*(?:am|a\.m\.|o'?clock)|9:00|morning|first(?:\s+(?:slot|one|time))?)\b/i.test(lowerText)) return true;
+          if (/\b(?:at|around|prefer|pick|book|take|by)\s+9\b(?!\d)/i.test(lowerText)) return true;
+          return /^\s*9\s*[.?!]?\s*$/.test(lowerText) || /\b9\s+(?:works|is\s+good|sounds\s+good|please)\b/i.test(lowerText);
+        }
+        if (slot.id === "slot-130") {
+          if (/\b(?:1\s*:\s*30(?:\s*(?:pm|p\.m\.))?|130\s*pm|afternoon|midday|mid-day|second(?:\s+(?:slot|one|time))?)\b/i.test(lowerText)) return true;
+          if (/\b(?:at|around|prefer|pick|book|take|by)\s+130\b/i.test(lowerText)) return true;
+          return /^\s*1:?30\s*[.?!]?\s*$/.test(lowerText);
+        }
+        if (slot.id === "slot-4") {
+          if (/\b(?:4(?::00)?\s*(?:pm|p\.m\.|o'?clock)|4:00|late\s+afternoon|late|evening|last(?:\s+(?:slot|one|time))?)\b/i.test(lowerText)) return true;
+          if (/\b(?:at|around|prefer|pick|book|take|by)\s+4\b(?!\d)/i.test(lowerText)) return true;
+          return /^\s*4\s*[.?!]?\s*$/.test(lowerText) || /\b4\s+(?:works|is\s+good|sounds\s+good|please)\b/i.test(lowerText);
+        }
+        return false;
+      }
+
+      function findMatchedSlot(lowerText) {
+        for (const slot of state.slots) {
+          if (slot.status !== "open") continue;
+          if (matchesSlot(lowerText, slot)) {
+            return slot;
           }
-        }, 650));
+        }
+        return null;
       }
 
-      function setActiveState(nextActive) {
-        isActive = nextActive;
-        activeToggle.setAttribute('aria-checked', String(isActive));
-
-        if (isActive) {
-          activeToggle.classList.remove('bg-slate-600');
-          activeToggle.classList.add('bg-emerald-500/90');
-          activeToggleKnob.classList.remove('translate-x-1');
-          activeToggleKnob.classList.add('translate-x-6');
-          phoneStatusDot.classList.remove('bg-slate-500');
-          phoneStatusDot.classList.add('bg-emerald-400', 'pulse-emerald');
-          phoneStatusSub.textContent = 'ACTIVE \u2022 SIM 1';
-          phoneStatusSub.classList.remove('text-slate-400');
-          phoneStatusSub.classList.add('text-emerald-400');
-          fgNotification.classList.remove('max-h-0', 'opacity-0', 'py-0', 'border-b-0');
-          fgNotification.classList.add('max-h-16', 'opacity-100', 'py-2', 'border-b');
-        } else {
-          clearSimTimers();
-          activeToggle.classList.add('bg-slate-600');
-          activeToggle.classList.remove('bg-emerald-500/90');
-          activeToggleKnob.classList.add('translate-x-1');
-          activeToggleKnob.classList.remove('translate-x-6');
-          phoneStatusDot.classList.add('bg-slate-500');
-          phoneStatusDot.classList.remove('bg-emerald-400', 'pulse-emerald');
-          phoneStatusSub.textContent = 'OFF \u2022 Monitoring paused';
-          phoneStatusSub.classList.add('text-slate-400');
-          phoneStatusSub.classList.remove('text-emerald-400');
-          fgNotification.classList.add('max-h-0', 'opacity-0', 'py-0', 'border-b-0');
-          fgNotification.classList.remove('max-h-16', 'opacity-100', 'py-2', 'border-b');
+      function extractCustomerName(rawText) {
+        const dashParts = rawText.split(/\s*[—–]\s*|\s+-\s+/).map(p => p.trim()).filter(Boolean);
+        if (dashParts.length > 1) {
+          const candidate = dashParts[dashParts.length - 1];
+          if (candidate.length >= 2 && candidate.length < 28 && /^[A-Za-z][A-Za-z\s'.-]*$/.test(candidate)) {
+            return candidate;
+          }
         }
+        return "Customer";
       }
 
-      function setReplyMode(mode) {
-        replyMode = mode;
-        const autoSelected = mode === 'auto';
-        modeAutoBtn.setAttribute('aria-selected', String(autoSelected));
-        modeDraftBtn.setAttribute('aria-selected', String(!autoSelected));
+      function generateSimulatedReply(rawText) {
+        const lower = rawText.toLowerCase().trim();
+        const cfg = TRADES[state.trade];
+        const owner = getOwnerName();
+        const biz = getBizName();
 
-        if (autoSelected) {
-          modeAutoBtn.className = 'rounded-md bg-indigo-500/25 text-white border border-indigo-400/30 py-1.5 transition-all';
-          modeDraftBtn.className = 'rounded-md text-slate-400 hover:text-slate-200 border border-transparent py-1.5 transition-all';
-        } else {
-          modeDraftBtn.className = 'rounded-md bg-sky-500/25 text-white border border-sky-400/30 py-1.5 transition-all';
-          modeAutoBtn.className = 'rounded-md text-slate-400 hover:text-slate-200 border border-transparent py-1.5 transition-all';
+        // 1. Pre-AI TCPA / CASL Opt-Out Filter
+        if (/^(stop|stopall|quit|end|cancel|unsubscribe|opt[\s-]*out|remove|arr[eê]t)\b/i.test(lower) ||
+            /(stop texting|do not text|don't text|take me off)/i.test(lower)) {
+          state.isClosed = true;
+          phoneStatusPill.className = "status-pill opted-out";
+          phoneStatusPill.textContent = "OPTED OUT";
+          setTelemetry("TCPA/CASL Opt-Out -> Number locked");
+          showOwnerToast("info", "Opt-Out Ledger Updated", "(519) 555-0194 was added to your Opt-Out Ledger. Automated texts paused.");
+          return {
+            body: "Understood — you've been opted out and won't receive any more automated texts from us.",
+            badge: { text: "Opt-Out Ledger", cls: "badge-optout" }
+          };
         }
+
+        // 2. Tier-1 Life Safety (911)
+        if (/(gas|rotten egg|carbon monoxide|co alarm|sparking|fire|smoke from|live wire)/i.test(lower)) {
+          state.isClosed = true;
+          phoneStatusPill.className = "status-pill urgent";
+          phoneStatusPill.textContent = "911 ALERT";
+          setTelemetry("Tier-1 Life-Safety -> 911 guidance");
+          showOwnerToast("urgent", `Life-Safety Alert · ${owner}`, "Caller reported a hazard. Directed to call 911; routine booking blocked.");
+          return {
+            body: "Please get everyone outside to a safe area right away and call 911 (and your gas/utility emergency line if applicable). Do not wait for a scheduled appointment.",
+            badge: { text: "911 Life-Safety", cls: "badge-urgent" }
+          };
+        }
+
+        // 3. Tier-2 Business-Urgent
+        if (/(burst pipe|gushing|flooding|sewage|no heat|locked out|locked myself out)/i.test(lower)) {
+          phoneStatusPill.className = "status-pill urgent";
+          phoneStatusPill.textContent = "URGENT OVERRIDE";
+          setTelemetry("Urgent Escalation -> Owner alert fired");
+          showOwnerToast("urgent", `Priority Push Alert -> ${owner}`, `Urgent request from (519) 555-0194: "${rawText.slice(0, 70)}"`);
+          return {
+            body: `I'm sending an urgent priority alert to ${owner} right now. What's the street address so ${owner} knows where you're located?`,
+            badge: { text: "Urgent Escalation", cls: "badge-urgent" }
+          };
+        }
+
+        // 4. Caller Declined
+        if (/(nevermind|never mind|already got someone|all set|fixed it|no thanks)/i.test(lower)) {
+          state.isClosed = true;
+          setTelemetry("Lead closed — caller declined");
+          return {
+            body: `No problem at all — glad you're taken care of! Reach back out anytime if you need ${biz}.`,
+            badge: null
+          };
+        }
+
+        // 5. Service FAQ / Pricing
+        if (/(how much|price|cost|quote|estimate|rate|charge|fee)/i.test(lower)) {
+          setTelemetry("Service FAQ — no invented quotes");
+          state.stage = "need_slot";
+          return {
+            body: cfg.faqReply.replace(/\{owner\}/g, owner) + " Tomorrow we have 9:00 AM, 1:30 PM, and 4:00 PM open.",
+            badge: null
+          };
+        }
+
+        // 6. Booking Flow Step 3 -> Book appointment if awaiting details
+        if (state.stage === "need_details" || (state.selectedSlotId && /\d+\s+[a-z]{2,}/i.test(rawText))) {
+          const slot = state.slots.find(s => s.id === state.selectedSlotId && s.status === "open") ||
+                       state.slots.find(s => s.status === "open");
+          if (!slot) {
+            state.isClosed = true;
+            return { body: `Looks like tomorrow's slots filled up — I'll have ${owner} follow up with you directly.`, badge: null };
+          }
+          const customerName = extractCustomerName(rawText);
+          const issueText = state.selectedIssue || cfg.sampleIssue;
+
+          if (state.bookingMode === "instant") {
+            slot.status = "confirmed";
+            slot.customer = customerName;
+            slot.issue = issueText;
+            state.stage = "booked";
+            state.selectedSlotId = null;
+            renderSlots();
+            setTelemetry(`Booked CONFIRMED · ${slot.time}`);
+            showOwnerToast("info", `Owner Calendar Synced · ${owner}`, `Confirmed ${slot.time} tomorrow — ${issueText} (${customerName}).`);
+            return {
+              body: `You're all set, ${customerName}! Confirmed for ${slot.label} for ${issueText} at your address. ${owner} looks forward to helping you.`,
+              badge: { text: "Booked · Confirmed", cls: "badge-confirmed" }
+            };
+          } else {
+            slot.status = "hold";
+            slot.customer = customerName;
+            slot.issue = issueText;
+            state.stage = "booked";
+            state.selectedSlotId = null;
+            renderSlots();
+            setTelemetry(`Booked TENTATIVE_HOLD · ${slot.time}`);
+            showOwnerToast("hold", `Owner Action Needed · ${owner}`, `Tentative Hold for ${slot.time} tomorrow. Call ${customerName} to confirm.`);
+            return {
+              body: `Thanks, ${customerName}! I've penciled in a tentative hold for ${slot.label}. ${owner} will give you a quick call to confirm details before heading out.`,
+              badge: { text: "Tentative Hold", cls: "badge-hold" }
+            };
+          }
+        }
+
+        // 7. Booking Flow Step 2 -> Customer picked an open slot
+        const matchedSlot = findMatchedSlot(lower);
+        if (matchedSlot) {
+          state.selectedSlotId = matchedSlot.id;
+          state.selectedIssue = cfg.sampleIssue;
+          state.stage = "need_details";
+          setTelemetry(`Slot ${matchedSlot.time} selected · Asking address`);
+          return {
+            body: `Great, ${matchedSlot.time} tomorrow works! Could you share your name and full street address (including city and postal/ZIP code) so I can get that on the schedule?`,
+            badge: null
+          };
+        }
+
+        // 8. Booking Flow Step 1 -> Booking intent or service keyword
+        if (/(book|visit|tomorrow|schedule|appointment|available|opening|leak|drain|water|ac|furnace|outlet|panel|breaker|lock|rekey|repair|install|help)/i.test(lower)) {
+          const openSlots = state.slots.filter(s => s.status === "open");
+          if (openSlots.length === 0) {
+            setTelemetry("Availability check -> 0 open slots");
+            return {
+              body: `Tomorrow is currently booked up, so I'm handing your request straight to ${owner} to squeeze you in or offer the next open day.`,
+              badge: null
+            };
+          }
+          state.stage = "need_slot";
+          const labels = openSlots.map(s => s.time).join(", ");
+          setTelemetry(`Availability check -> ${openSlots.length} open`);
+          return {
+            body: `I'd be happy to get that scheduled with ${owner}. Tomorrow we have ${labels} open — which time works best for you?`,
+            badge: null
+          };
+        }
+
+        // 9. General / Off-topic fallback
+        setTelemetry("Handoff to owner — out-of-profile question");
+        showOwnerToast("info", `Follow-Up Note -> ${owner}`, `Caller asked a custom question: "${rawText.slice(0, 70)}"`);
+        return {
+          body: `Got it — I'll pass that note straight along to ${owner} so they can follow up with you directly. If you'd like to book a visit, just let me know what time works tomorrow!`,
+          badge: null
+        };
       }
 
-      // Wire controls
-      activeToggle.addEventListener('click', () => setActiveState(!isActive));
-      modeAutoBtn.addEventListener('click', () => {
-        setReplyMode('auto');
-        simulateMissedCall();
-      });
-      modeDraftBtn.addEventListener('click', () => {
-        setReplyMode('draft');
-        simulateMissedCall();
-      });
-
-      phoneSimulateBtn.addEventListener('click', simulateMissedCall);
-      heroSimulateBtn.addEventListener('click', () => {
-        const phoneEl = document.getElementById('phone-feed');
-        if (window.innerWidth < 1024 && phoneEl) {
-          phoneEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
-        simulateMissedCall();
-      });
-
-      openMessagesBtn.addEventListener('click', () => {
-        clearSimTimers();
-        isTakeover = true;
-        takeoverBanner.classList.remove('hidden');
-      });
-
-      resumeAutoBtn.addEventListener('click', () => {
-        isTakeover = false;
-        takeoverBanner.classList.add('hidden');
-      });
-
-      // Load compelling initial snapshot
-      loadDefaultSnapshot();
-
-      // --- Accessible Modals ---
-      let lastFocusedEl = null;
-
-      function openModal(id) {
-        const modal = document.getElementById(id);
-        if (!modal) return;
-        lastFocusedEl = document.activeElement;
-        modal.classList.add('open');
-        document.body.classList.add('overflow-hidden');
-
-        // Focus first interactive input or close button
-        const focusTarget = modal.querySelector('input, button[type="submit"], button[data-close-modal]');
-        if (focusTarget) {
-          setTimeout(() => focusTarget.focus(), 60);
-        }
-      }
-
-      function closeAllModals() {
-        document.querySelectorAll('.modal-backdrop.open').forEach((modal) => {
-          modal.classList.remove('open');
-        });
-        document.body.classList.remove('overflow-hidden');
-        if (lastFocusedEl && typeof lastFocusedEl.focus === 'function') {
-          lastFocusedEl.focus();
-          lastFocusedEl = null;
-        }
-      }
-
-      document.querySelectorAll('[data-open-modal]').forEach((btn) => {
-        btn.addEventListener('click', () => openModal(btn.getAttribute('data-open-modal')));
-      });
-
-      document.querySelectorAll('[data-close-modal]').forEach((btn) => {
-        btn.addEventListener('click', closeAllModals);
-      });
-
-      document.querySelectorAll('.modal-backdrop').forEach((backdrop) => {
-        backdrop.addEventListener('click', (e) => {
-          if (e.target === backdrop) closeAllModals();
-        });
-      });
-
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') closeAllModals();
-      });
-
-      // --- Waitlist Form Validation ---
-      const waitlistForm = document.getElementById('waitlist-form');
-      const waitlistEmail = document.getElementById('waitlist-email');
-      const waitlistError = document.getElementById('waitlist-error');
-      const waitlistFormView = document.getElementById('waitlist-form-view');
-      const waitlistSuccessView = document.getElementById('waitlist-success-view');
-      const waitlistSavedEmail = document.getElementById('waitlist-saved-email');
-
-      waitlistForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const email = waitlistEmail.value.trim();
-        const isValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-
-        if (!isValid) {
-          waitlistError.classList.remove('hidden');
-          waitlistEmail.classList.add('border-rose-400/70');
-          waitlistEmail.focus();
+      function sendCustomerMessage(text) {
+        const trimmed = text.trim();
+        if (!trimmed || state.isClosed || state.isLoading || state.awaitingDraftApproval || state.turnsLeft <= 0) {
           return;
         }
+        state.hasCallerSentMessage = true;
+        state.turnsLeft = Math.max(0, state.turnsLeft - 1);
+        addMessage("caller", trimmed);
+        chatInput.value = "";
+        state.isLoading = true;
+        syncUiLocks();
 
-        waitlistError.classList.add('hidden');
-        waitlistEmail.classList.remove('border-rose-400/70');
-        waitlistSavedEmail.textContent = email;
-        waitlistFormView.classList.add('hidden');
-        waitlistSuccessView.classList.remove('hidden');
+        pendingReplyTimer = window.setTimeout(() => {
+          pendingReplyTimer = null;
+          state.isLoading = false;
+          const reply = generateSimulatedReply(trimmed);
+          addMessage("ai", reply.body, reply.badge);
+          if (state.turnsLeft <= 0) {
+            state.isClosed = true;
+          }
+          syncUiLocks();
+        }, 550);
+      }
+
+      // Event Listeners
+      heroTryBtn.addEventListener("click", () => {
+        window.setTimeout(() => {
+          if (!chatInput.disabled) {
+            chatInput.focus({ preventScroll: true });
+          }
+        }, 450);
       });
+
+      ownerToastClose.addEventListener("click", hideOwnerToast);
+
+      tradeChips.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-trade]");
+        if (!btn) return;
+        const trade = btn.dataset.trade;
+        state.trade = trade;
+        state.bizName = TRADES[trade].bizName;
+        state.owner = TRADES[trade].owner;
+        bizNameInput.value = state.bizName;
+        ownerNameInput.value = state.owner;
+        tradeChips.querySelectorAll(".chip-btn").forEach(c => {
+          const active = c === btn;
+          c.classList.toggle("active", active);
+          c.setAttribute("aria-pressed", String(active));
+        });
+        renderServicesAndPrompts();
+        resetSandbox();
+      });
+
+      bizNameInput.addEventListener("input", () => {
+        state.bizName = bizNameInput.value;
+        syncHeroPreview();
+        syncLiveGreeting();
+      });
+
+      ownerNameInput.addEventListener("input", () => {
+        state.owner = ownerNameInput.value;
+        syncHeroPreview();
+        syncLiveGreeting();
+      });
+
+      outreachSeg.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-outreach]");
+        if (!btn) return;
+        state.outreachMode = btn.dataset.outreach;
+        outreachSeg.querySelectorAll(".seg-btn").forEach(b => {
+          const active = b === btn;
+          b.classList.toggle("active", active);
+          b.setAttribute("aria-pressed", String(active));
+        });
+        outreachHint.textContent = state.outreachMode === "auto"
+          ? "Sends greeting automatically from your SIM."
+          : "Queues a 1-Tap notification draft for your approval first.";
+        resetSandbox();
+      });
+
+      bookingSeg.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-booking]");
+        if (!btn) return;
+        state.bookingMode = btn.dataset.booking;
+        bookingSeg.querySelectorAll(".seg-btn").forEach(b => {
+          const active = b === btn;
+          b.classList.toggle("active", active);
+          b.setAttribute("aria-pressed", String(active));
+        });
+        bookingHint.textContent = state.bookingMode === "instant"
+          ? "Confirms open slots directly on your calendar."
+          : "Places a Tentative Hold and tells caller you'll call to confirm.";
+        syncHeroPreview();
+        setTelemetry(`Booking Mode: ${state.bookingMode === "instant" ? "Instant Book" : "Hold & Call"}`);
+      });
+
+      approveDraftBtn.addEventListener("click", () => {
+        if (!state.awaitingDraftApproval) return;
+        state.awaitingDraftApproval = false;
+        addMessage("ai", state.pendingDraftText, null, true);
+        state.pendingDraftText = "";
+        setTelemetry("1-Tap Draft approved & sent from SIM 1");
+        showOwnerToast("info", "Draft Sent · SIM 1", "Automated follow-ups are now active for this caller.");
+        syncUiLocks();
+      });
+
+      dismissDraftBtn.addEventListener("click", () => {
+        if (!state.awaitingDraftApproval) return;
+        state.awaitingDraftApproval = false;
+        state.pendingDraftText = "";
+        state.isClosed = true;
+        addMessage("system", "Draft dismissed · No text sent to caller");
+        setTelemetry("Draft dismissed by owner");
+        syncUiLocks();
+      });
+
+      quickPrompts.addEventListener("click", (e) => {
+        const btn = e.target.closest(".quick-chip");
+        if (!btn || btn.disabled) return;
+        sendCustomerMessage(btn.dataset.prompt || btn.textContent);
+      });
+
+      chatInput.addEventListener("input", () => {
+        const disabled = state.isClosed || state.isLoading || state.awaitingDraftApproval || state.turnsLeft <= 0;
+        sendBtn.disabled = disabled || chatInput.value.trim().length === 0;
+      });
+
+      chatForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        sendCustomerMessage(chatInput.value);
+      });
+
+      simCallBtn.addEventListener("click", resetSandbox);
+      resetBtn.addEventListener("click", resetSandbox);
+      closedResetBtn.addEventListener("click", resetSandbox);
+
+      // Initialize
+      renderServicesAndPrompts();
+      resetSandbox();
     })();
   </script>
 </body>
