@@ -1573,13 +1573,19 @@
     color: var(--text-muted);
     font-size: 13px;
   }
-  .footer-inner {
+.footer-inner {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 16px;
   }
+  footer a {
+    color: var(--text-dim);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  footer a:hover { color: #fff; }
 
   /* Toast */
   .toast {
@@ -1640,8 +1646,9 @@
       <a href="#lighting">Edge Engine</a>
       <a href="#clocks">Clocks</a>
       <a href="#features">Features</a>
+      <a href="/trueedge_privacy.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a>
     </nav>
-    <a href="#download" class="nav-cta">Get True Edge</a>
+    <a href="https://play.google.com/store/apps/details?id=com.newgen.edgelighting" target="_blank" rel="noopener noreferrer" class="nav-cta">Get True Edge</a>
   </div>
 </header>
 
@@ -2113,7 +2120,7 @@
         <h2>No subscriptions. Pay once, own it forever.</h2>
         <p>Start free with core edge lighting and clocks, or unlock every effect, Stealth Mode, custom tri-tone palettes, and animated dials forever.</p>
         <div class="hero-actions">
-          <a href="#studio" class="btn btn-primary">
+          <a href="https://play.google.com/store/apps/details?id=com.newgen.edgelighting" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 20.5v-17c0-.59.34-1.11.84-1.35L13.69 12l-9.85 9.85c-.5-.24-.84-.76-.84-1.35zm13.81-5.38L6.05 21.34l8.49-8.49 2.27 2.27zm3.35-4.31c.34.27.59.69.59 1.19s-.22.9-.57 1.18l-2.29 1.32-2.5-2.5 2.5-2.5 2.27 1.31zM6.05 2.66l10.76 6.22-2.27 2.27L6.05 2.66z"/></svg>
             Download on Google Play
           </a>
@@ -2133,7 +2140,7 @@
 <footer>
   <div class="container footer-inner">
     <div><strong style="color:#fff;">True Edge</strong> — Edge Lighting &amp; AOD · Crafted by newGen Mobile</div>
-    <div>Interactive Web Preview faithfully mirrors the Android app engine.</div>
+    <div>Interactive Web Preview faithfully mirrors the Android app engine. · <a href="https://newGenMobile.github.io/trueedge_privacy.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a></div>
   </div>
 </footer>
 
