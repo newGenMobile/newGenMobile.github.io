@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Terms of Service — True Edge</title>
+  <meta name="description" content="Terms of Service and Disclaimer of Liability for True Edge (Edge Lighting &amp; AOD) on Android, operated by Newgen Mobile." />
+  <meta name="theme-color" content="#000000" />
+  <link rel="icon" type="image/webp" href="trueedge_icon.webp" />
+  <link rel="apple-touch-icon" href="trueedge_icon.webp" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #000000;
+      --surface: #0a0c10;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --text: #f5f7fa;
+      --text-muted: #a4adbc;
+      --text-dim: #6e788a;
+      --accent: #03a9f4;
+      --accent-rgb: 3, 169, 244;
+      --max-w: 840px;
+      --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+    }
+
+    .ambient-glow {
+      position: fixed;
+      top: -240px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 900px;
+      height: 500px;
+      background: radial-gradient(ellipse at center, rgba(var(--accent-rgb), 0.15) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+    .brand:hover { text-decoration: none; }
+
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: #0a0c12;
+      position: relative;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      box-shadow: 0 0 16px rgba(var(--accent-rgb), 0.35);
+    }
+    .brand-mark img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .back-link {
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.04);
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    .back-link:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.09);
+      text-decoration: none;
+    }
+
+    main {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 56px 24px 80px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .eyebrow {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(2rem, 4.5vw, 3rem);
+      letter-spacing: -0.035em;
+      line-height: 1.1;
+      font-weight: 800;
+    }
+
+    .meta {
+      color: var(--text-dim);
+      font-size: 0.9rem;
+      margin-bottom: 36px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .callout {
+      background: var(--surface);
+      border: 1px solid rgba(var(--accent-rgb), 0.35);
+      border-left: 3px solid var(--accent);
+      border-radius: 14px;
+      padding: 18px 22px;
+      margin: 24px 0 36px;
+      color: var(--text-muted);
+      font-size: 0.94rem;
+    }
+    .callout strong {
+      color: var(--text);
+    }
+
+    section {
+      margin-bottom: 36px;
+    }
+
+    h2 {
+      font-size: 1.32rem;
+      letter-spacing: -0.02em;
+      margin: 0 0 12px;
+      padding-top: 8px;
+      color: var(--text);
+    }
+
+    p {
+      margin: 0 0 14px;
+      color: var(--text-muted);
+      font-size: 0.96rem;
+    }
+
+    ul {
+      margin: 0 0 16px;
+      padding-left: 22px;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    li {
+      margin-bottom: 8px;
+    }
+
+    li strong {
+      color: var(--text);
+    }
+
+    .liability-box {
+      background: #0c0e14;
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 26px 28px;
+      margin: 28px 0;
+    }
+
+    .liability-box h2 {
+      padding-top: 0;
+      margin-bottom: 14px;
+    }
+
+    code {
+      font-family: var(--mono);
+      font-size: 0.84em;
+      background: rgba(255, 255, 255, 0.07);
+      padding: 2px 6px;
+      border-radius: 6px;
+      color: var(--text);
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 24px 44px;
+      text-align: center;
+      color: var(--text-dim);
+      font-size: 0.84rem;
+    }
+
+    @media (max-width: 600px) {
+      main { padding: 40px 18px 64px; }
+      .liability-box { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-glow" aria-hidden="true"></div>
+
+  <header>
+    <div class="nav">
+      <a class="brand" href="trueedge.html">
+        <span class="brand-mark">
+          <img src="trueedge_icon.webp" alt="True Edge icon" />
+        </span>
+        <span>True Edge</span>
+      </a>
+      <a class="back-link" href="trueedge.html">&larr; Back to Home</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="eyebrow">Legal &amp; Terms</div>
+    <h1>Terms of Service</h1>
+    <div class="meta">
+      <strong>App:</strong> True Edge &mdash; Edge Lighting &amp; AOD (<code>com.newgen.edgelighting</code>) &nbsp;&bull;&nbsp;
+      <strong>Effective Date:</strong> January 1, 2027 &nbsp;&bull;&nbsp;
+      <strong>Last Updated:</strong> January 1, 2027
+    </div>
+
+    <div class="callout">
+      <strong>Summary:</strong> True Edge is an edge lighting and Always-On Display app for Android operated by Newgen Mobile. It offers a free ad-supported tier with optional 24-hour rewarded unlocks and a one-time Lifetime Pro upgrade via Google Play (no subscriptions). No user accounts are required, your settings and notification previews stay on your device, and these Terms are governed by Ontario law subject to your mandatory statutory consumer rights.
+    </div>
+
+    <section id="acceptance">
+      <h2>1. Acceptance of Terms &amp; Eligibility</h2>
+      <p>
+        These Terms of Service (&ldquo;Terms&rdquo;) govern your download, installation, and use of <strong>True Edge &mdash; Edge Lighting &amp; AOD</strong> (&ldquo;the App&rdquo;), provided by <strong>Newgen Mobile</strong> (&ldquo;we,&rdquo; &ldquo;us,&rdquo; or &ldquo;our&rdquo;). By downloading, accessing, or using the App, you agree to be bound by these Terms and acknowledge our <a href="/trueedge_privacy.html">Privacy Policy</a>.
+      </p>
+      <p>
+        True Edge is not directed to children under the age of 13 (or the applicable minimum age in your jurisdiction). By using the App or making any in-app purchase through Google Play, you represent that you are old enough to enter into a binding agreement in your jurisdiction, or that you have the permission and supervision of a parent or legal guardian.
+      </p>
+    </section>
+
+    <section id="license">
+      <h2>2. License, Ownership &amp; Acceptable Use</h2>
+      <p>
+        We grant you a limited, non-exclusive, non-transferable, revocable license to install and use True Edge for personal, non-commercial use on compatible Android devices. You agree not to:
+      </p>
+      <ul>
+        <li>Copy, modify, distribute, sell, sublicense, or lease any part of the App or its visual assets.</li>
+        <li>Reverse engineer, decompile, disassemble, or attempt to extract the source code of the App, except to the extent permitted by applicable law.</li>
+        <li>Bypass licensing checks, ad systems, or security features, or use the App in any way that violates applicable laws or regulations.</li>
+      </ul>
+      <p>
+        <strong>Ownership &amp; Feedback:</strong> Except for third-party libraries, services, fonts, and open APIs, Newgen Mobile retains all rights, title, and interest in and to True Edge, including its name, branding, code, user interface, edge lighting animations, and original clock designs (such as Lotus Bloom, Origami Iris, Aurora Ripple, and Solaris Crown). If you voluntarily send us suggestions, feature ideas, or feedback about the App, you grant us a non-exclusive, royalty-free, perpetual right to use and incorporate them without obligation, compensation, or attribution.
+      </p>
+    </section>
+
+    <section id="monetization">
+      <h2>3. Free Tier, Ads &amp; Lifetime Pro Purchases</h2>
+      <ul>
+        <li><strong>Ad-Supported Free Tier:</strong> The free version of True Edge displays advertisements served through Google AdMob (including native, interstitial, app-open, and optional rewarded ads). Watching a rewarded ad may temporarily unlock selected Pro features (such as for 24 hours).</li>
+        <li><strong>Lifetime Pro Upgrade (No Subscriptions):</strong> You may optionally purchase a one-time &ldquo;Lifetime Pro&rdquo; in-app upgrade to remove all advertisements and unlock Pro features (such as additional effects, Stealth Mode, custom tri-tone palettes, and animated dials) for the supported lifecycle of the App. &ldquo;Lifetime&rdquo; refers to the period during which Newgen Mobile actively maintains and supports True Edge&mdash;it does not mean your personal lifetime or guarantee indefinite compatibility with future Android versions, hardware, or third-party APIs.</li>
+        <li><strong>Billing, Restoration &amp; Refunds:</strong> All payments and purchase restorations are processed exclusively through Google Play Billing. We do not receive or store your credit card or payment account details. Refunds, chargebacks, and billing disputes are governed by Google Play&rsquo;s refund policies and applicable consumer protection laws.</li>
+        <li><strong>No User Accounts:</strong> True Edge does not operate personal user accounts. Purchases are tied to your Google Play account, and your local app data remains on your device.</li>
+      </ul>
+    </section>
+
+    <section id="privacy">
+      <h2>4. Privacy &amp; Local Data</h2>
+      <p>
+        Your use of the App is also governed by our <a href="/trueedge_privacy.html">Privacy Policy</a>, which explains how preferences, allowed app lists, notification and media previews, cached weather data, and optional SHA-256 fallback PIN hashes are handled strictly on your device.
+      </p>
+      <p>
+        Because automatic cloud backup is disabled (<code>allowBackup="false"</code>), uninstalling the App or clearing its storage permanently deletes all locally stored preferences, allowed app lists, cached weather, and PIN hashes from your device.
+      </p>
+    </section>
+
+    <section id="third-parties">
+      <h2>5. Third-Party Services &amp; Connectivity</h2>
+      <p>
+        Certain features of True Edge rely on third-party services and an active internet connection, including:
+      </p>
+      <ul>
+        <li><strong>Google AdMob</strong> for advertising in the free tier.</li>
+        <li><strong>Google User Messaging Platform (UMP)</strong> for privacy and ad consent dialogs where required.</li>
+        <li><strong>Google Play Billing</strong> for verifying and restoring optional Lifetime Pro purchases.</li>
+        <li><strong>Google Firebase</strong> (Crashlytics, Remote Config, and Cloud Messaging) for crash diagnostics, remote configuration, and push notifications.</li>
+        <li><strong>Open-Meteo</strong> for weather forecast lookups when Weather is enabled.</li>
+        <li><strong>OpenWeatherMap</strong> for optional weather condition icon images loaded over HTTPS.</li>
+      </ul>
+      <p>
+        Each third-party service is governed by its own terms and policies. We are not responsible for outages, changes, or data practices of third-party providers, nor for any mobile data charges incurred while using the App.
+      </p>
+    </section>
+
+    <section id="updates">
+      <h2>6. Updates, OS Changes &amp; Termination</h2>
+      <p>
+        We may update, modify, add, or discontinue features of True Edge at any time&mdash;including via Google Play updates or Firebase Remote Config&mdash;to maintain compatibility, security, or service quality. Future Android operating system updates or device-manufacturer changes outside our control may restrict permissions or capabilities (such as notification listener access, overlay display, foreground services, exact alarms, wake/turn-screen-on behavior, or device sensors) or change how features operate.
+      </p>
+      <p>
+        We may restrict or suspend access if you violate these Terms. You may stop using the App at any time by uninstalling it from your device.
+      </p>
+    </section>
+
+    <section id="disclaimer" class="liability-box">
+      <h2>7. Disclaimer of Warranties &amp; Limitation of Liability</h2>
+      <p>
+        <strong>To the maximum extent permitted by applicable law, True Edge is provided strictly on an &ldquo;as is&rdquo; and &ldquo;as available&rdquo; basis, without warranties of any kind, express, implied, or statutory, including merchantability, fitness for a particular purpose, accuracy, reliability, uninterrupted operation, or non-infringement.</strong>
+      </p>
+      <p>
+        To the maximum extent permitted by applicable law, Newgen Mobile assumes no responsibility or liability for any device issues, hardware damage, software malfunctions, missed alerts, or data loss arising from or related to your download, installation, use of, or inability to use the App, including:
+      </p>
+      <ul>
+        <li><strong>Display &amp; Screen Wear (Including OLED/AMOLED Burn-In):</strong> Keeping any clock, icon, border, glow, image, or animation displayed on a screen for extended periods carries an inherent risk of temporary image retention or permanent burn-in. You enable and use Always-On Display and edge lighting features at your own risk.</li>
+        <li><strong>Battery Drain, Overheating &amp; Device Performance:</strong> Running edge lighting animations, particle effects, Always-On Display screens, media visualizers, or background notification listener services consumes battery power and system resources.</li>
+        <li><strong>Missed, Delayed, or Duplicate Notifications &amp; Reminders:</strong> Android manufacturers frequently apply aggressive background battery optimization, task killers, and permission restrictions that may delay, silence, block, or stop foreground services, edge lighting triggers, scheduled active hours, or reminder intervals. Do not rely solely on True Edge for critical, emergency, or time-sensitive alerts.</li>
+        <li><strong>Notification Content, Replies &amp; Lock Screen Privacy:</strong> Displaying notifications, message previews, or quick-reply cards on a lock screen carries inherent visibility and privacy risks. You are responsible for configuring Stealth Mode, Allowed Apps, and biometric/PIN locks appropriately. Preview locks and SHA-256 fallback PINs are convenience features rather than high-security encryption or a replacement for Android&rsquo;s built-in lockscreen security, and inline replies depend on Android notification delivery and third-party messaging apps.</li>
+        <li><strong>Visual Alignment, Cutouts &amp; Hardware Compatibility:</strong> Notch/punch-hole camera curves, corner radii, animations, sensors (Pocket Mode, Face-Down Detection), and weather readings may behave differently or inaccurately across device models, screen shapes, firmware, custom ROMs, or Android OS updates.</li>
+        <li><strong>Third-Party Services, Apps &amp; Software:</strong> Newgen Mobile is not responsible for the availability, accuracy, content, privacy practices, or damages caused by third-party services (including Google AdMob, Google UMP, Google Play, Firebase, Open-Meteo, and OpenWeatherMap), third-party apps, custom ROMs, or operating system updates.</li>
+      </ul>
+      <p>
+        To the maximum extent permitted by applicable law, in no event shall Newgen Mobile, its developer, affiliates, or publisher be liable for any indirect, incidental, consequential, special, punitive, or exemplary damages&mdash;including device repair, screen or battery replacement costs, lost profits, or loss of data&mdash;even if advised of the possibility of such damages.
+      </p>
+      <p style="margin-bottom:0;">
+        <strong>Liability Cap:</strong> To the maximum extent permitted by applicable law, our total cumulative liability for all claims arising out of or relating to the App or these Terms shall not exceed the greater of (a) the total amount you paid for the App or in-app purchases in the twelve (12) months before the claim arose, or (b) CAD $10. If there is any conflict between this Section 7 and disclaimers summarized elsewhere (including in our Privacy Policy), this Section 7 controls.
+      </p>
+    </section>
+
+    <section id="indemnification">
+      <h2>8. Indemnification</h2>
+      <p>
+        To the extent permitted by applicable law, you agree to indemnify and hold harmless Newgen Mobile from any third-party claims, damages, losses, and reasonable legal expenses arising directly from your unlawful use of the App, unauthorized modification or redistribution of the App, or breach of these Terms.
+      </p>
+    </section>
+
+    <section id="consumer-rights">
+      <h2>9. Statutory Consumer Rights</h2>
+      <p>
+        Nothing in these Terms excludes, restricts, or modifies any mandatory statutory consumer rights you have under the laws of your country of residence, including applicable consumer protection laws in Canada, the European Economic Area (EEA), the United Kingdom, and other jurisdictions where limitations of warranty or liability are restricted by law. Nothing in these Terms excludes liability that cannot legally be excluded, such as fraud, willful misconduct, or death or personal injury caused by negligence where applicable.
+      </p>
+    </section>
+
+    <section id="governing-law">
+      <h2>10. Governing Law &amp; Venue</h2>
+      <p>
+        These Terms are governed by the laws of the Province of Ontario and the federal laws of Canada applicable therein, without regard to conflict-of-laws rules. Subject to any mandatory consumer protection rights allowing you to bring claims in the courts of your country or province of residence (including in the EEA, the United Kingdom, or Canada), any dispute arising from or relating to these Terms or the App shall be resolved exclusively in the courts located in Ontario, Canada.
+      </p>
+    </section>
+
+    <section id="general">
+      <h2>11. General Provisions</h2>
+      <ul>
+        <li><strong>Severability:</strong> If any provision of these Terms is found invalid or unenforceable by a court of competent jurisdiction, that provision will be enforced to the maximum extent permitted, and the remaining provisions will stay in full force and effect.</li>
+        <li><strong>Entire Agreement:</strong> These Terms, together with our <a href="/trueedge_privacy.html">Privacy Policy</a>, constitute the entire agreement between you and Newgen Mobile regarding the App and supersede any prior informal communications or understandings.</li>
+        <li><strong>No Waiver:</strong> Our failure to enforce any right or provision of these Terms does not constitute a waiver of that right or provision.</li>
+      </ul>
+    </section>
+
+    <section id="contact">
+      <h2>12. Changes &amp; Contact Information</h2>
+      <p>
+        Newgen Mobile may update these Terms from time to time to reflect app updates or legal requirements. Changes will be posted on this page with an updated &ldquo;Last Updated&rdquo; date. To the extent permitted by applicable law, continued use of the App after changes take effect constitutes acceptance of the revised Terms.
+      </p>
+      <p>
+        <strong>Developer / Trader:</strong> Newgen Mobile<br />
+        <strong>Address:</strong> 300 Sheppard Ave W Unit 101-121, North York, ON M2N 1N5, Canada<br />
+        <strong>Phone:</strong> <a href="tel:+16478483410">+1 647-848-3410</a><br />
+        <strong>Email:</strong> <a href="mailto:newgenmobile@gmx.com">newgenmobile@gmx.com</a><br />
+        <strong>App Listing:</strong> <a href="https://play.google.com/store/apps/details?id=com.newgen.edgelighting" target="_blank" rel="noopener">True Edge on Google Play</a><br />
+        <strong>Privacy Policy:</strong> <a href="/trueedge_privacy.html">newgenmobile.site/trueedge_privacy.html</a>
+      </p>
+    </section>
+  </main>
+
+  <footer>
+    &copy; 2027 Newgen Mobile (True Edge) &middot;
+    <a href="trueedge.html">Back to True Edge</a> &middot;
+    <a href="/trueedge_privacy.html">Privacy Policy</a> &middot;
+    <a href="/trueedge_terms.html">Terms of Service</a>
+  </footer>
+</body>
+</html>
