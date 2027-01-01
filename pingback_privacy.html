@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0B0F14" id="themeColorMeta" />
-  <title>Ping Back — Privacy Policy &amp; Terms of Use</title>
-  <meta name="description" content="Privacy Policy, permissions overview, data retention controls, and Terms of Use for Ping Back: Call Automation by newGen Mobile." />
+  <title>Ping Back — Privacy Policy</title>
+  <meta name="description" content="Privacy Policy, permissions overview, and data retention controls for Ping Back: Call Automation by Newgen Mobile." />
 
   <!-- Sync saved theme before paint to avoid flash -->
   <script>
@@ -49,6 +49,9 @@
       --on-green-container: #14532D;
       --green-border: rgba(21, 128, 61, 0.28);
 
+      --amber: #B45309;
+      --amber-border: rgba(180, 83, 9, 0.30);
+
       --nav-bg: rgba(247, 248, 250, 0.88);
       --hero-glow: radial-gradient(ellipse 80% 60% at 70% 10%, rgba(21, 128, 61, 0.10), transparent 65%);
       --shadow-sm: 0 4px 16px rgba(15, 23, 42, 0.06);
@@ -72,6 +75,9 @@
       --green-container: #14532D;
       --on-green-container: #DCFCE7;
       --green-border: rgba(74, 222, 128, 0.34);
+
+      --amber: #FBBF24;
+      --amber-border: rgba(251, 191, 36, 0.34);
 
       --nav-bg: rgba(11, 15, 20, 0.86);
       --hero-glow: radial-gradient(ellipse 80% 60% at 70% 10%, rgba(74, 222, 128, 0.11), transparent 65%);
@@ -329,6 +335,14 @@
       scroll-margin-top: 84px;
     }
 
+    .policy-card.liability-card {
+      border-top: 3px solid var(--amber);
+    }
+
+    .policy-card.liability-card h2 {
+      color: var(--amber);
+    }
+
     .policy-card:last-of-type {
       margin-bottom: 0;
     }
@@ -393,6 +407,8 @@
     .policy-bottom-actions {
       margin-top: 28px;
       display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
       justify-content: flex-start;
     }
 
@@ -479,10 +495,10 @@
 
       <nav class="nav-links" aria-label="Policy sections">
         <a href="#sim-rates">SIM &amp; Rates</a>
-        <a href="#opt-out">Opt-Out</a>
         <a href="#privacy">Permissions &amp; Data</a>
         <a href="#retention">Retention</a>
-        <a href="#contact">Contact</a>
+        <a href="#disclaimer">Disclaimer</a>
+        <a href="pingback_terms.html">Terms of Service</a>
       </nav>
 
       <div class="nav-actions">
@@ -511,8 +527,13 @@
     <section class="policy-hero">
       <div class="policy-container">
         <div class="eyebrow">Ping Back · On-Device Call Automation</div>
-        <h1>Privacy Policy &amp; Terms of Use</h1>
-        <p class="meta">Effective Date: December 26, 2026 &middot; Version 1.2</p>
+        <h1>Privacy Policy</h1>
+        <p class="meta">
+          App: <strong>Ping Back: Call Automation</strong> (<code>com.newgen.pingback</code>) &middot;
+          Effective Date: December 26, 2026 &middot;
+          Last Updated: January 1, 2027 &middot;
+          Version 1.3
+        </p>
       </div>
     </section>
 
@@ -522,33 +543,34 @@
           <h2>1. Device SIM &amp; Carrier Rates</h2>
           <p>
             Ping Back sends text messages directly through your selected device SIM card rather than a separate cloud phone number.
-            Standard carrier SMS/MMS and roaming rates may apply per message sent or received.
+            Standard carrier SMS/MMS/RCS and roaming rates may apply per message sent or received.
           </p>
           <p>
             If you are on a limited text plan, you can switch to <strong>Draft First</strong> mode or lower your
-            <strong>Daily Text Limit</strong> inside <em>Setup &rarr; Call &amp; Booking Rules</em> to control outbound message volume.
+            <strong>Daily Text Limit</strong> inside <em>Setup &rarr; Call &amp; Booking Rules</em> to help manage outbound message volume.
+            For full subscription, billing, and usage terms, see our <a class="inline-link" href="pingback_terms.html">Terms of Service</a>.
           </p>
         </section>
 
         <section id="opt-out" class="policy-card">
           <h2>2. Caller Disclosures &amp; Opt-Out Compliance</h2>
           <p>
-            Automated messages sent by Ping Back are strictly transactional replies to inbound missed calls on your selected SIM line—never bulk marketing or cold outreach. Standard message and data rates may apply to callers.
+            Automated messages sent by Ping Back are designed strictly as transactional replies to inbound missed calls on your selected SIM line—not bulk marketing or cold outreach. Standard message and data rates may apply to callers.
           </p>
           <p>
-            Callers can opt out at any time by replying <strong>STOP</strong>, <strong>UNSUBSCRIBE</strong>, <strong>ARRET</strong>,
-            <strong>QUIT</strong>, or <strong>END</strong>. Opt-out keywords are processed immediately and permanently add the caller's number to your Do-Not-Text ledger.
+            Callers can opt out by replying <strong>STOP</strong>, <strong>UNSUBSCRIBE</strong>, <strong>ARRET</strong>,
+            <strong>QUIT</strong>, or <strong>END</strong>. Recognized opt-out keywords are processed deterministically on-device to add the caller&rsquo;s number to your Do-Not-Text ledger.
           </p>
         </section>
 
         <section id="privacy" class="policy-card">
           <h2>3. Permissions, Data Handling &amp; Privacy</h2>
-          <p>Ping Back is designed around on-device automation and strict data minimization:</p>
+          <p>Ping Back is designed around on-device automation and data minimization:</p>
           <ul>
             <li><strong>Phone State &amp; Call Log:</strong> On Android 9+, Phone State omits incoming caller phone numbers unless Call Log access is granted. Both are processed strictly on-device to detect unanswered or declined calls on your selected SIM line, match opt-out rules, and trigger your configured workflow. Call logs are not uploaded to external servers.</li>
             <li><strong>Send SMS (<code>SEND_SMS</code>):</strong> Used strictly to send your configured initial missed-call SMS reply hands-free when <em>Auto-Text</em> mode is enabled. Choosing <em>Draft First</em> uses a standard <code>smsto:</code> intent with no background sending.</li>
             <li><strong>Contacts:</strong> Checked locally on-device to exclude saved personal contacts from automated replies, except repeat clients you explicitly select. Contact lists and selected repeat-client phone numbers stay strictly on your device and are not uploaded or synced to Cloud Backup.</li>
-            <li><strong>Notification Reply Access:</strong> Used exclusively to continue active missed-call SMS/RCS booking threads in your default messaging app. Personal texts and notifications from other apps are ignored.</li>
+            <li><strong>Notification Reply Access:</strong> Used to continue active missed-call SMS/RCS booking threads in your default messaging app. Personal texts and notifications from other apps are ignored.</li>
             <li><strong>Calendar Access (Optional):</strong> Used only if you enable external calendar mirroring or conflict checking, reading anonymous busy start/end timestamps while keeping existing external event titles and private details on-device.</li>
             <li><strong>AI Reply Generation:</strong> During an active booking chat (or an in-app test sandbox chat), active booking conversation messages, relevant schedule availability, and your configured business profile rules are transmitted securely over HTTPS via Firebase AI Logic (Google Gemini API) solely to generate automated booking replies.</li>
             <li><strong>Optional Google Cloud Backup:</strong> If you choose to sign in with Google under <em>Setup &rarr; Cloud Backup</em>, Ping Back backs up your Business Profile settings, permanent <code>STOP</code> opt-out Do-Not-Text ledger, and scheduled appointments (past 30 days and upcoming, including customer names, phone numbers, and job addresses) to Google Cloud Firestore under your authenticated account so you can restore your setup on another device. Call logs, SMS message transcripts, Lead Inbox histories, and Contacts are not uploaded to Cloud Backup.</li>
@@ -561,7 +583,7 @@
         <section id="background" class="policy-card">
           <h2>4. Background Operation &amp; Battery Usage</h2>
           <p>
-            While Ping Back is set to <strong>Active</strong>, temporarily <strong>Snoozed</strong>, or in scheduled <strong>Off Hours</strong>, it runs a lightweight foreground call-monitoring service so unanswered calls on your selected SIM line can be detected immediately and scheduled working-hours transitions occur reliably even when your screen is locked. When switched to <strong>Off</strong>, this background service stops automatically.
+            While Ping Back is set to <strong>Active</strong>, temporarily <strong>Snoozed</strong>, or in scheduled <strong>Off Hours</strong>, it runs a lightweight foreground call-monitoring service so unanswered calls on your selected SIM line can be detected and scheduled working-hours transitions can occur even when your screen is locked. When switched to <strong>Off</strong>, this background service stops automatically.
           </p>
           <p>
             For reliable delivery, Ping Back recommends exempting the app from Android battery restrictions. Keeping background execution unrestricted may result in a modest increase in standby battery usage while running.
@@ -571,48 +593,48 @@
         <section id="retention" class="policy-card">
           <h2>5. Data Retention &amp; Deletion Controls</h2>
           <p>
-            All message transcripts, captured lead summaries, opt-out records, and scheduled appointments are stored locally on your device (with optional encrypted-in-transit Cloud Backup if you sign in with Google). You stay in full control of your data and may:
+            Message transcripts, captured lead summaries, opt-out records, and scheduled appointments are stored locally on your device (with optional encrypted-in-transit Cloud Backup if you sign in with Google). You may manage or remove your data at any time:
           </p>
           <ul>
-            <li>Delete individual lead transcripts or remove appointments from the built-in Calendar at any time inside the app.</li>
-            <li>Permanently delete your Google Cloud Backup document and linked Firebase authentication account at any time inside <em>Setup &rarr; Cloud Backup &rarr; Delete account &amp; data</em> (or by emailing us below).</li>
+            <li>Delete individual lead transcripts or remove appointments from the built-in Calendar inside the app.</li>
+            <li>Permanently delete your Google Cloud Backup document and linked Firebase authentication account inside <em>Setup &rarr; Cloud Backup &rarr; Delete account &amp; data</em> (or by emailing us below).</li>
             <li>Revoke Call Log, SMS, Contacts, Calendar, or Notification Listener permissions at any time in Android System Settings.</li>
-            <li>Uninstall Ping Back to permanently erase all locally stored app databases and settings (anonymized anti-abuse free-tier usage counters in Firestore persist across reinstalls).</li>
+            <li>Uninstall Ping Back to erase locally stored app databases and settings (anonymized anti-abuse free-tier usage counters in Firestore persist across reinstalls).</li>
           </ul>
         </section>
 
-        <section id="disclaimer" class="policy-card">
-          <h2>6. AI &amp; Emergency Disclaimer</h2>
+        <section id="disclaimer" class="policy-card liability-card">
+          <h2>6. AI, Emergency &amp; Liability Summary</h2>
           <p>
-            Ping Back schedules appointments only within your configured working hours, service area, and approved services, and will not issue unapproved price quotes or DIY repair instructions.
+            Ping Back is designed to schedule appointments only within your configured working hours, service area, and approved services, and is designed not to issue unapproved price quotes or DIY repair instructions. However, automated AI-generated replies can occasionally contain errors, omissions, or misunderstandings.
           </p>
           <p>
             Ping Back is not a substitute for 911 or emergency dispatch services. In any life-safety emergency (such as a gas leak, electrical fire, or carbon monoxide alarm), callers are instructed to leave the area and contact emergency services immediately.
           </p>
-        </section>
-
-        <section id="compliance" class="policy-card">
-          <h2>7. Business Owner Compliance &amp; Eligibility</h2>
           <p>
-            Ping Back is intended for use by business operators and professionals aged 18 and older and is not directed at children. By activating Ping Back and accepting these Policy &amp; Terms, you agree that you are solely responsible for ensuring that your custom initial greeting, approved Q&amp;A responses, and selected repeat clients comply with applicable telecommunications laws (including the U.S. TCPA and Canada's CASL) and your mobile carrier's acceptable-use policies, and you agree to indemnify and hold harmless <strong>newGen Mobile</strong> from third-party claims arising from messages or content you configure.
+            This summary aligns with Section 8 of our <a class="inline-link" href="pingback_terms.html">Terms of Service</a>. To the maximum extent permitted by applicable law, Ping Back is provided by <strong>Newgen Mobile</strong> &ldquo;as is&rdquo; without warranties of any kind, Newgen Mobile is not liable for missed calls, carrier charges, AI-generated response errors, regulatory fines arising from user-configured messages, service interruptions, or indirect or consequential damages, and total cumulative liability is capped at the greater of (a) subscription fees you paid in the prior twelve (12) months or (b) CAD $10. Nothing here limits mandatory statutory rights. If anything in this summary conflicts with our <a class="inline-link" href="pingback_terms.html">Terms of Service</a> (governed by Ontario law), the Terms of Service control.
           </p>
         </section>
 
-        <section id="liability" class="policy-card">
-          <h2>8. Service Availability &amp; Limitation of Liability</h2>
+        <section id="changes" class="policy-card">
+          <h2>7. Changes to This Policy</h2>
           <p>
-            Automated missed-call detection and SMS delivery depend on mobile carrier networks, SIM signal strength, messaging app notifications, and Android battery settings. Ping Back is provided by <strong>newGen Mobile</strong> &ldquo;as is&rdquo; without warranties of any kind. To the maximum extent permitted by law, <strong>newGen Mobile</strong> is not liable for missed calls, carrier charges, service interruptions, AI-generated response errors, or indirect or consequential damages (including lost business or revenue), and total aggregate liability is capped at the subscription fees you paid in the prior 12 months (or $0 for free users). Auto-renewing subscriptions are billed, managed, and refunded under Google Play's terms.
-          </p>
-          <p>
-            These terms are governed by the laws of the Province of Ontario and the federal laws of Canada applicable therein.
+            Newgen Mobile may update this Privacy Policy from time to time to reflect app updates, new features, or legal requirements. Updates will be posted on this page with a revised &ldquo;Last Updated&rdquo; date. To the extent permitted by applicable law, continued use of Ping Back after changes take effect constitutes acceptance of the revised policy.
           </p>
         </section>
 
         <section id="contact" class="policy-card">
-          <h2>9. Contact Us</h2>
+          <h2>8. Contact Us</h2>
           <p>
-            For privacy questions, data deletion requests, or support from <strong>newGen Mobile</strong>, use <em>Setup &rarr; Help &amp; Support</em> inside the app or email us at
-            <a class="inline-link" href="mailto:newgenmobile@gmx.com">newgenmobile@gmx.com</a>.
+            For privacy questions, data deletion requests, or support, use <em>Setup &rarr; Help &amp; Support</em> inside the app or contact us:
+          </p>
+          <p>
+            <strong>Developer / Trader:</strong> Newgen Mobile<br />
+            <strong>Address:</strong> 300 Sheppard Ave W Unit 101-121, North York, ON M2N 1N5, Canada<br />
+            <strong>Phone:</strong> <a class="inline-link" href="tel:+16478483410">+1 647-848-3410</a><br />
+            <strong>Email:</strong> <a class="inline-link" href="mailto:newgenmobile@gmx.com">newgenmobile@gmx.com</a><br />
+            <strong>App Listing:</strong> <a class="inline-link" href="https://play.google.com/store/apps/details?id=com.newgen.pingback" target="_blank" rel="noopener noreferrer">Ping Back on Google Play</a><br />
+            <strong>Terms of Service:</strong> <a class="inline-link" href="pingback_terms.html">newgenmobile.site/pingback_terms.html</a>
           </p>
         </section>
 
@@ -624,6 +646,9 @@
             </svg>
             <span>Back to Ping Back Home</span>
           </a>
+          <a href="pingback_terms.html" class="btn btn-secondary">
+            <span>View Terms of Service</span>
+          </a>
         </div>
       </div>
     </div>
@@ -631,9 +656,11 @@
 
   <footer>
     <div class="container footer-inner">
-      <span>&copy; 2026 newGen Mobile &middot; Ping Back. All rights reserved.</span>
+      <span>&copy; 2027 Newgen Mobile &middot; Ping Back. All rights reserved.</span>
       <div class="footer-links">
         <a href="pingback.html">Home</a>
+        <a href="pingback_privacy.html">Privacy Policy</a>
+        <a href="pingback_terms.html">Terms of Service</a>
         <a href="mailto:newgenmobile@gmx.com" style="color: var(--green); font-weight: 600;">newgenmobile@gmx.com</a>
       </div>
     </div>
