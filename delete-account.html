@@ -219,7 +219,7 @@
       <span class="badge">Google Play Data Safety &amp; Privacy</span>
       <h1>Ping Back – Account &amp; Data Deletion Request</h1>
       <p class="subtitle">
-        Published by <strong>newGen Mobile</strong> for the <strong>Ping Back</strong> Android app (<code>com.newgen.pingback</code>).
+        Published by <strong>Newgen Mobile</strong> for the <strong>Ping Back</strong> Android app (<code>com.newgen.pingback</code>).
       </p>
     </header>
 
@@ -232,8 +232,8 @@
       <h2>Option 1: Delete Instantly in the Ping Back App</h2>
       <p>If you still have Ping Back installed on your Android device, you can delete your cloud account and backup immediately:</p>
       <ol>
-        <li>Open <strong>Ping Back</strong> and go to the <strong>Setup</strong> tab &rarr; <strong>Business</strong>.</li>
-        <li>Scroll to the <strong>Cloud Backup</strong> card and tap <strong>Delete account &amp; data</strong>.</li>
+        <li>Open <strong>Ping Back</strong> and go to the <strong>Setup</strong> tab &rarr; <strong>Cloud Backup</strong>.</li>
+        <li>Tap <strong>Delete account &amp; data</strong>.</li>
         <li>Confirm by tapping <strong>Delete permanently</strong>.</li>
       </ol>
     </section>
@@ -287,7 +287,7 @@
       <p>In-app deletions happen immediately. For email requests, once we verify ownership of your Google Sign-In email, we permanently delete the following within <strong>7 business days</strong> (and no later than <strong>30 days</strong>):</p>
       <ul>
         <li><strong>Authentication Record:</strong> Your Firebase Authentication user profile (User ID, Google email address, and display name).</li>
-        <li><strong>Cloud Firestore Backup (<code>users/{uid}/backups/latest</code>):</strong> Your saved business profile, custom greeting, approved services, FAQs, service area postal/ZIP codes, backed-up opt-out list, and backed-up calendar appointments.</li>
+        <li><strong>Cloud Firestore Backup (<code>users/{uid}/backups/latest</code>):</strong> Your saved business profile, custom greeting, approved services, FAQs, service area postal/ZIP codes, backed-up opt-out list, and scheduled appointments (past 30 days and upcoming).</li>
       </ul>
     </section>
 
@@ -302,7 +302,9 @@
 
     <footer>
       <p>
-        Ping Back by <strong>newGen Mobile</strong> &middot; Questions? Contact
+        Ping Back by <strong>Newgen Mobile</strong> &middot;
+        <a href="pingback_privacy.html">Privacy Policy</a> &middot;
+        <a href="pingback_terms.html">Terms of Service</a> &middot;
         <a id="footer-mail-link" href="mailto:newgenmobile@gmx.com">newgenmobile@gmx.com</a>
       </p>
     </footer>
@@ -322,7 +324,7 @@
       const notes = document.getElementById("notes").value.trim();
 
       return [
-        "Hello newGen Mobile Support,",
+        "Hello Newgen Mobile Support,",
         "",
         "Please process the following data deletion request for Ping Back (com.newgen.pingback):",
         "- Google Account Email: " + email,
