@@ -548,7 +548,8 @@
         <p class="meta">
           App: <strong>Ping Back: Call Automation</strong> (<code>com.newgen.pingback</code>) &middot;
           Effective Date: January 1, 2027 &middot;
-          Last Updated: January 1, 2027
+          Last Updated: January 1, 2027 &middot;
+          Version 1.1
         </p>
       </div>
     </section>
@@ -587,7 +588,8 @@
           <ul>
             <li><strong>Transactional Missed-Call Replies Only:</strong> You will use Ping Back strictly to respond to inbound unanswered or declined calls on your selected SIM line—not for bulk marketing, cold outreach, debt collection, spam, or unlawful messaging.</li>
             <li><strong>Your Configured Content &amp; Contacts:</strong> You are solely responsible for verifying the accuracy and legality of your custom initial greeting, business hours, approved services, approved Q&amp;A responses, and any repeat clients you explicitly select.</li>
-            <li><strong>Required Disclosures &amp; Opt-Outs:</strong> You must maintain clear caller disclosures (including that standard message and data rates may apply) and honor opt-out requests. While Ping Back includes deterministic filters for recognized opt-out keywords (such as <strong>STOP</strong>, <strong>UNSUBSCRIBE</strong>, <strong>ARRET</strong>, <strong>QUIT</strong>, or <strong>END</strong>) and stores them in your Do-Not-Text ledger, you remain responsible for monitoring threads and manually stopping contact whenever a caller requests it by any phrasing.</li>
+            <li><strong>Required Disclosures &amp; Opt-Outs:</strong> You must maintain clear caller disclosures (including that standard message and data rates may apply) and honor opt-out requests. While Ping Back includes deterministic filters designed to recognize certain opt-out keywords (such as <strong>STOP</strong>, <strong>UNSUBSCRIBE</strong>, <strong>ARRET</strong>, <strong>QUIT</strong>, or <strong>END</strong>) and add them to your Do-Not-Text ledger (subject to device, permission, and notification availability), you remain responsible for monitoring threads and manually stopping contact whenever a caller requests it by any phrasing.</li>
+            <li><strong>Caller Data &amp; Lawful Basis:</strong> You are solely responsible for providing any required privacy notices and obtaining any lawful basis or consent needed to collect, process, or back up your callers&rsquo; and customers&rsquo; personal information through Ping Back (including AI reply processing and optional Cloud Backup).</li>
             <li><strong>No Unlawful Purposes:</strong> You may not use Ping Back for harassment, fraud, impersonation, phishing, or any activity that violates third-party rights.</li>
           </ul>
         </section>
@@ -610,7 +612,7 @@
         <section id="billing" class="policy-card">
           <h2>5. Free Starter, Anti-Abuse Limits &amp; Subscriptions</h2>
           <ul>
-            <li><strong>Free Starter Allowance:</strong> Ping Back offers a free starter tier (currently including 3 live missed-call SMS booking threads) and an in-app Sandbox subject to the daily turn and reset limits displayed inside the App. To enforce free-tier limits across reinstalls, Ping Back stores a salted SHA-256 cryptographic hash of a device identifier as described in our <a class="inline-link" href="pingback_privacy.html">Privacy Policy</a>.</li>
+            <li><strong>Free Starter Allowance:</strong> Ping Back offers a free starter tier (currently including 3 live missed-call SMS booking threads) and an in-app Sandbox subject to the daily turn and reset limits displayed inside the App (currently 10 turns/day and 3 resets/day on Free Starter; 20 turns/day and 5 resets/day on Pro). We may modify, pause, or discontinue free starter allowances or Sandbox limits at any time. To enforce free-tier limits across reinstalls, Ping Back stores a salted SHA-256 cryptographic hash of a device identifier as described in our <a class="inline-link" href="pingback_privacy.html">Privacy Policy</a>.</li>
             <li><strong>Ping Back Pro (Auto-Renewing Subscriptions):</strong> Optional Monthly or Annual <em>Ping Back Pro</em> subscriptions are billed through <strong>Google Play Billing</strong> at the local price displayed prior to purchase. Subscriptions automatically renew at the end of each billing period unless canceled through your Google Play account settings before the renewal date.</li>
             <li><strong>Cancellations, Price Changes &amp; Refunds:</strong> You can manage or cancel your subscription anytime in Google Play. Any subscription price changes are handled with advance notice in accordance with Google Play policies. Refunds, chargebacks, and billing disputes are governed by Google Play&rsquo;s refund policies and applicable laws; Newgen Mobile does not collect or store credit card or payment account details.</li>
             <li><strong>Website Sandbox:</strong> Any interactive sandbox hosted on <code>newgenmobile.site</code> runs locally in your browser using scripted sample rules and does not send live SMS messages or make live AI API calls.</li>
@@ -623,19 +625,19 @@
             Our collection, local storage, and limited transmission of data are described in our <a class="inline-link" href="pingback_privacy.html">Privacy Policy</a>. Key operational points:
           </p>
           <ul>
-            <li><strong>Active AI Replies:</strong> During live booking threads (or in-app sandbox chats), active conversation text, relevant schedule availability, and business profile rules are transmitted over HTTPS via Firebase AI Logic (Google Gemini API) solely to generate automated replies. Do not configure sensitive, confidential, or regulated personal/medical/financial data into your business profile rules.</li>
-            <li><strong>Optional Google Cloud Backup:</strong> Signing in with Google under <em>Setup &rarr; Cloud Backup</em> backs up your Business Profile settings, Do-Not-Text ledger, and scheduled appointments (past 30 days and upcoming) to Google Cloud Firestore. Call logs, SMS transcripts, Lead Inbox histories, and Contacts are not uploaded to Cloud Backup.</li>
-            <li><strong>Local Data Loss:</strong> Uninstalling Ping Back erases locally stored databases and settings (anonymized anti-abuse free-tier counters persist across reinstalls). Maintain independent records of critical appointments and opt-out obligations.</li>
+            <li><strong>Active AI Replies &amp; Feedback:</strong> During live booking threads (or in-app sandbox chats), active conversation text, relevant schedule availability, and business profile rules are transmitted over HTTPS via Firebase AI Logic (Google Gemini API) solely to generate automated replies. Do not enter sensitive, confidential, or regulated personal, medical, or financial data into your business profile rules, messages, or optional AI reply feedback notes. Third-party Google/Firebase services may process data on servers outside your province, state, or country, as described in our <a class="inline-link" href="pingback_privacy.html">Privacy Policy</a>.</li>
+            <li><strong>Optional Google Cloud Backup:</strong> Signing in with Google under <em>Setup &rarr; Cloud Backup</em> backs up your Business Profile settings, Do-Not-Text ledger, and scheduled appointments (past 30 days and upcoming) to Google Cloud Firestore. Call logs, SMS transcripts, Lead Inbox histories, and Contacts are not uploaded to Cloud Backup. Cloud Backup is provided solely as a convenience feature and not as a guaranteed archive.</li>
+            <li><strong>Local Data Loss:</strong> Uninstalling Ping Back erases locally stored databases and settings (anonymized anti-abuse free-tier counters persist across reinstalls). Maintain independent records of critical appointments, customer details, and opt-out obligations.</li>
           </ul>
         </section>
 
         <section id="third-parties" class="policy-card">
           <h2>7. Third-Party Services, OS Changes &amp; Availability</h2>
           <p>
-            Ping Back relies on third-party infrastructure and device software outside our control, including mobile carriers, default SMS/RCS messaging apps, Android system permissions, Google Play Billing, Firebase AI Logic (Google Gemini API), Google Cloud Firestore &amp; Authentication, Firebase Crashlytics, and optional external calendar providers.
+            Ping Back relies on third-party infrastructure and device software outside our control, including mobile carriers, default SMS/RCS messaging apps, Android system permissions, Google Play Billing, Firebase App Check (Google Play Integrity API), Firebase AI Logic (Google Gemini API), Google Cloud Firestore &amp; Authentication, Firebase Crashlytics, and optional external calendar providers.
           </p>
           <p>
-            We may update, modify, add, or discontinue features of Ping Back at any time to maintain compatibility, safety, or service quality. Future Android operating system updates, manufacturer task killers, battery-optimization policies, carrier updates, or third-party API changes may restrict permissions (such as Call Log, <code>SEND_SMS</code>, Notification Listener, Calendar, or Foreground Service access) or alter how the App functions.
+            We may update, modify, add, or discontinue features of Ping Back at any time to maintain compatibility, safety, or service quality. Future Android operating system updates, manufacturer task killers, battery-optimization policies, carrier updates, or third-party API changes may restrict permissions (such as Call Log, <code>SEND_SMS</code>, Notification Listener, Calendar, or Foreground Service access) or alter how the App functions. We do not guarantee uninterrupted availability, compatibility with every Android device or manufacturer skin, or that any feature (including AI replies, scheduling, or Cloud Backup) will remain available indefinitely.
           </p>
         </section>
 
@@ -649,18 +651,21 @@
           </p>
           <ul>
             <li><strong>AI-Generated Replies &amp; Errors:</strong> Automated replies generated via third-party AI models (including Google Gemini) can occasionally hallucinate, misinterpret caller intent, omit context, state inaccurate prices or policies, or send unintended responses. You are responsible for reviewing conversations and monitoring your assistant (or using <em>Draft First</em> mode if you want manual approval before sending).</li>
-            <li><strong>Not 911 / Emergency Dispatch:</strong> Ping Back is not an emergency service or life-safety monitoring system. While it includes deterministic safety prompts for certain recognized hazard keywords (such as gas leaks, electrical fires, or CO alarms), keyword filtering and AI responses depend on network availability, carrier delivery, and Android execution. Never rely on Ping Back for emergency response or urgent dispatch.</li>
-            <li><strong>Missed, Delayed, Duplicate, or Erroneous Messages:</strong> Missed-call detection and SMS/RCS delivery depend on cellular signal strength, Dual-SIM routing variations, roaming, default messaging app notifications, Android battery restrictions, and carrier spam filters. Manual replies trigger a 24-hour takeover pause designed to avoid talking over you, though timing can vary depending on notification delivery.</li>
+            <li><strong>Not 911 / Emergency Dispatch:</strong> Ping Back is not an emergency service or life-safety monitoring system. While it includes deterministic safety prompts designed for certain recognized hazard keywords (such as gas leaks, electrical fires, or CO alarms), keyword filtering and AI responses depend on network availability, carrier delivery, device permissions, and Android OS execution, and may fail to detect or respond to an emergency phrasing. Never rely on Ping Back for emergency response or urgent dispatch.</li>
+            <li><strong>Missed, Delayed, Duplicate, or Erroneous Messages:</strong> Missed-call detection and SMS/RCS delivery depend on cellular signal strength, Dual-SIM routing variations, roaming, default messaging app notifications, Android battery restrictions, and carrier spam filters. Manual replies are designed to trigger a 24-hour takeover pause to help avoid talking over you, though timing and detection can vary depending on notification delivery and device behavior.</li>
             <li><strong>Scheduling, Calendar &amp; Double-Bookings:</strong> Confirmed bookings, tentative holds, travel buffers, and external calendar mirroring depend on accurate device time, calendar permissions, sync speed, and caller-provided details. Double-bookings, missed appointments, or inaccurate addresses may occur.</li>
             <li><strong>Opt-Out Ledger &amp; Regulatory Exposure:</strong> Automated opt-out filtering is a compliance aid, not legal advice or a guarantee of statutory compliance. You remain responsible for complying with TCPA, CASL, privacy, and telecommunications rules.</li>
             <li><strong>Carrier Charges, Line Flagging &amp; Third-Party Services:</strong> Newgen Mobile is not liable for SMS/MMS/RCS charges, roaming fees, carrier throttling, SIM suspension, or outages, policy changes, or data errors caused by mobile carriers, Google, Firebase, Gemini, or other third-party providers.</li>
             <li><strong>Battery Usage &amp; Device Performance:</strong> Running a foreground call-monitoring service and exempting the App from Android battery optimizations increases standby battery consumption and uses device resources.</li>
           </ul>
           <p>
+            No information or advice, whether oral or written, obtained from Newgen Mobile or through the App creates any warranty or obligation not expressly stated in these Terms.
+          </p>
+          <p>
             <strong>Exclusion of Indirect Damages:</strong> To the maximum extent permitted by applicable law, in no event shall Newgen Mobile, its developer, affiliates, or publisher be liable for any indirect, incidental, consequential, special, punitive, or exemplary damages—including lost jobs, lost leads, lost revenue or profits, reputational harm, regulatory fines or penalties, carrier fees, device repair costs, or loss of data—even if advised of the possibility of such damages.
           </p>
           <p>
-            <strong>Cumulative Liability Cap:</strong> To the maximum extent permitted by applicable law, Newgen Mobile&rsquo;s total cumulative liability for all claims arising out of or relating to Ping Back or these Terms shall not exceed the greater of (a) the total subscription fees you actually paid to Newgen Mobile through Google Play in the twelve (12) months immediately before the claim arose, or (b) CAD $10. If there is any conflict between this Section 8 and any summary elsewhere (including in our Privacy Policy), this Section 8 controls.
+            <strong>Cumulative Liability Cap: To the maximum extent permitted by applicable law, Newgen Mobile&rsquo;s total cumulative liability for all claims arising out of or relating to Ping Back or these Terms shall not exceed the greater of (a) the total subscription fees you actually paid to Newgen Mobile through Google Play in the twelve (12) months immediately before the claim arose, or (b) CAD $10.</strong> If there is any conflict between this Section 8 and any summary elsewhere (including in our Privacy Policy), this Section 8 controls.
           </p>
         </section>
 
@@ -674,7 +679,7 @@
         <section id="termination" class="policy-card">
           <h2>10. Suspension, Termination &amp; Deletion</h2>
           <p>
-            You may stop using Ping Back at any time by switching status to <strong>Off</strong>, revoking Android permissions, deleting your optional Google Cloud Backup account/data via <em>Setup &rarr; Cloud Backup &rarr; Delete account &amp; data</em>, canceling any active Google Play subscription, and uninstalling the App. We may suspend or restrict access (including cloud backup or AI reply features) if you violate these Terms, abuse the service, send spam, or attempt to circumvent free-tier or licensing limits.
+            You may stop using Ping Back at any time by switching status to <strong>Off</strong>, revoking Android permissions, deleting your optional Google Cloud Backup account/data via <em>Setup &rarr; Cloud Backup &rarr; Delete account &amp; data</em>, canceling any active Google Play subscription, and uninstalling the App. We may suspend or restrict access (including cloud backup or AI reply features), with or without notice where reasonably necessary to prevent abuse, legal exposure, or service disruption, if you violate these Terms, abuse the service, send spam, or attempt to circumvent free-tier or licensing limits.
           </p>
         </section>
 
@@ -698,7 +703,8 @@
             <li><strong>Severability:</strong> If any provision of these Terms is held invalid or unenforceable by a court of competent jurisdiction, that provision will be enforced to the maximum extent permitted, and the remaining provisions remain in full force and effect.</li>
             <li><strong>Entire Agreement:</strong> These Terms, together with our <a class="inline-link" href="pingback_privacy.html">Privacy Policy</a>, constitute the entire agreement between you and Newgen Mobile regarding Ping Back and supersede prior informal understandings.</li>
             <li><strong>No Waiver:</strong> Failure to enforce any right or provision of these Terms does not waive that right or provision.</li>
-            <li><strong>Changes:</strong> We may update these Terms periodically to reflect app updates, pricing structures, or legal requirements. Revised Terms will be posted on this page with an updated &ldquo;Last Updated&rdquo; date. To the extent permitted by law, continued use of the App after changes take effect constitutes acceptance of the revised Terms.</li>
+            <li><strong>Assignment:</strong> Newgen Mobile may assign or transfer these Terms in connection with a business reorganization, incorporation, merger, or sale of assets without restriction; you may not assign these Terms without our prior written consent.</li>
+            <li><strong>Changes:</strong> We may update these Terms periodically to reflect app updates, pricing structures, or legal requirements. Revised Terms will be posted on this page with an updated &ldquo;Last Updated&rdquo; date and version number, and material updates may also be presented for re-acceptance inside the App. To the extent permitted by law, continued use of the App after changes take effect constitutes acceptance of the revised Terms.</li>
           </ul>
           <p style="margin-top: 14px;">
             <strong>Developer / Trader:</strong> Newgen Mobile<br />
