@@ -532,7 +532,7 @@
           App: <strong>Ping Back: Call Automation</strong> (<code>com.newgen.pingback</code>) &middot;
           Effective Date: December 26, 2026 &middot;
           Last Updated: January 1, 2027 &middot;
-          Version 1.3
+          Version 1.4
         </p>
       </div>
     </section>
@@ -559,7 +559,7 @@
           </p>
           <p>
             Callers can opt out by replying <strong>STOP</strong>, <strong>UNSUBSCRIBE</strong>, <strong>ARRET</strong>,
-            <strong>QUIT</strong>, or <strong>END</strong>. Recognized opt-out keywords are processed deterministically on-device to add the caller&rsquo;s number to your Do-Not-Text ledger.
+            <strong>QUIT</strong>, or <strong>END</strong>. Recognized opt-out keywords are designed to be processed deterministically on-device to add the caller&rsquo;s number to your Do-Not-Text ledger, subject to device, permission, and notification availability. You remain responsible for monitoring threads and manually blocking any caller who requests to stop receiving messages by any phrasing.
           </p>
         </section>
 
@@ -572,11 +572,13 @@
             <li><strong>Contacts:</strong> Checked locally on-device to exclude saved personal contacts from automated replies, except repeat clients you explicitly select. Contact lists and selected repeat-client phone numbers stay strictly on your device and are not uploaded or synced to Cloud Backup.</li>
             <li><strong>Notification Reply Access:</strong> Used to continue active missed-call SMS/RCS booking threads in your default messaging app. Personal texts and notifications from other apps are ignored.</li>
             <li><strong>Calendar Access (Optional):</strong> Used only if you enable external calendar mirroring or conflict checking, reading anonymous busy start/end timestamps while keeping existing external event titles and private details on-device.</li>
-            <li><strong>AI Reply Generation:</strong> During an active booking chat (or an in-app test sandbox chat), active booking conversation messages, relevant schedule availability, and your configured business profile rules are transmitted securely over HTTPS via Firebase AI Logic (Google Gemini API) solely to generate automated booking replies.</li>
+            <li><strong>AI Reply Generation:</strong> During an active booking chat (or an in-app test sandbox chat), active booking conversation messages, relevant schedule availability, and your configured business profile rules are transmitted securely over HTTPS via Firebase AI Logic (Google Gemini API) solely to generate automated booking replies. Please do not enter sensitive, confidential, or regulated personal, medical, or financial information into your business profile rules or messages.</li>
             <li><strong>Optional Google Cloud Backup:</strong> If you choose to sign in with Google under <em>Setup &rarr; Cloud Backup</em>, Ping Back backs up your Business Profile settings, permanent <code>STOP</code> opt-out Do-Not-Text ledger, and scheduled appointments (past 30 days and upcoming, including customer names, phone numbers, and job addresses) to Google Cloud Firestore under your authenticated account so you can restore your setup on another device. Call logs, SMS message transcripts, Lead Inbox histories, and Contacts are not uploaded to Cloud Backup.</li>
-            <li><strong>Free-Tier Anti-Abuse &amp; Subscriptions:</strong> To enforce the 3-thread free starter allowance and daily sandbox test limits (10 turns/day with 3 resets/day on Free Starter; 20 turns/day with 5 resets/day on Pro) across app reinstalls, Ping Back stores a salted SHA-256 cryptographic hash of a device identifier in Cloud Firestore (not linked to your name, email address, call logs, or SMS content). Subscription purchases and entitlement checks are processed securely through Google Play Billing.</li>
-            <li><strong>Diagnostics &amp; Crash Reporting:</strong> Non-personal crash logs and optional user-flagged AI reply feedback reports are collected through Firebase Crashlytics to diagnose stability issues and improve safety guardrails.</li>
-            <li><strong>Third-Party Provider Policies:</strong> Google services referenced above (Google Play Billing, Firebase Authentication, Cloud Firestore, Firebase AI Logic / Gemini API, and Crashlytics) process limited technical data under <a class="inline-link" href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google&rsquo;s Privacy Policy</a> and the <a class="inline-link" href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener noreferrer">Firebase Privacy Policy</a>.</li>
+            <li><strong>Free-Tier Anti-Abuse &amp; Subscriptions:</strong> To enforce the free starter allowance (currently 3 threads) and daily sandbox test limits (currently 10 turns/day with 3 resets/day on Free Starter; 20 turns/day with 5 resets/day on Pro) across app reinstalls, Ping Back stores a salted SHA-256 cryptographic hash of a device identifier in Cloud Firestore (not linked to your name, email address, call logs, or SMS content). Subscription purchases and entitlement checks are processed securely through Google Play Billing.</li>
+            <li><strong>App Integrity &amp; Abuse Prevention:</strong> Ping Back uses Firebase App Check (Google Play Integrity API) to verify genuine app requests and help protect backend services from automated abuse or tampering.</li>
+            <li><strong>Diagnostics &amp; Crash Reporting:</strong> Non-personal crash logs and optional user-flagged AI reply feedback reports (including the selected reason category and any optional text note you submit) are collected through Firebase Crashlytics to diagnose stability issues and improve safety guardrails. Please do not include customer names, phone numbers, or other personal information in optional feedback notes.</li>
+            <li><strong>Third-Party Provider Policies &amp; Cross-Border Processing:</strong> Google services referenced above (Google Play Billing, Firebase Authentication, Cloud Firestore, Firebase App Check / Play Integrity API, Firebase AI Logic / Gemini API, and Crashlytics) process limited technical data under <a class="inline-link" href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google&rsquo;s Privacy Policy</a> and the <a class="inline-link" href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener noreferrer">Firebase Privacy Policy</a>, and may process data on servers located outside your province, state, or country.</li>
+            <li><strong>Business Operator Responsibility for Caller Data:</strong> When you use Ping Back to process callers&rsquo; or customers&rsquo; information (for example, during active booking replies or optional Cloud Backup), you remain responsible for ensuring you have any lawful basis, notice, or consent required under applicable privacy laws in your jurisdiction.</li>
             <li><strong>No Sale or Advertising Use:</strong> Your call logs, contacts, transcripts, and customer information are not sold, rented, or shared with third parties for advertising or marketing.</li>
           </ul>
         </section>
@@ -600,20 +602,20 @@
             <li>Delete individual lead transcripts or remove appointments from the built-in Calendar inside the app.</li>
             <li>Permanently delete your Google Cloud Backup document and linked Firebase authentication account inside <em>Setup &rarr; Cloud Backup &rarr; Delete account &amp; data</em> (or by emailing us below).</li>
             <li>Revoke Call Log, SMS, Contacts, Calendar, or Notification Listener permissions at any time in Android System Settings.</li>
-            <li>Uninstall Ping Back to erase locally stored app databases and settings (anonymized anti-abuse free-tier usage counters in Firestore persist across reinstalls).</li>
+            <li>Uninstall Ping Back to erase locally stored app databases and settings. Local records remain on your device until you delete them or uninstall; optional Cloud Backup retains your profile, opt-out ledger, and appointments from the past 30 days and upcoming until you delete your backup or account; Crashlytics logs are retained according to Google Firebase&rsquo;s standard retention windows; and anonymized anti-abuse free-tier and daily quota records in Firestore persist as needed to enforce limits across reinstalls.</li>
           </ul>
         </section>
 
         <section id="disclaimer" class="policy-card liability-card">
           <h2>6. AI, Emergency &amp; Liability Summary</h2>
           <p>
-            Ping Back is designed to schedule appointments only within your configured working hours, service area, and approved services, and is designed not to issue unapproved price quotes or DIY repair instructions. However, automated AI-generated replies can occasionally contain errors, omissions, or misunderstandings.
+            Ping Back is designed to schedule appointments only within your configured working hours, service area, and approved services, and is designed not to issue unapproved price quotes or DIY repair instructions. However, automated AI-generated replies can occasionally contain errors, omissions, or misunderstandings, and Ping Back does not guarantee any specific reply, booking outcome, or legal compliance.
           </p>
           <p>
-            Ping Back is not a substitute for 911 or emergency dispatch services. In any life-safety emergency (such as a gas leak, electrical fire, or carbon monoxide alarm), callers are instructed to leave the area and contact emergency services immediately.
+            Ping Back is not a substitute for 911 or emergency dispatch services. When recognized hazard keywords (such as a gas leak, electrical fire, or carbon monoxide alarm) are detected, Ping Back is designed to instruct callers to leave the area and contact emergency services immediately, subject to device permissions, network availability, and carrier delivery. Never rely on Ping Back for emergency response.
           </p>
           <p>
-            This summary aligns with Section 8 of our <a class="inline-link" href="pingback_terms.html">Terms of Service</a>. To the maximum extent permitted by applicable law, Ping Back is provided by <strong>Newgen Mobile</strong> &ldquo;as is&rdquo; without warranties of any kind, Newgen Mobile is not liable for missed calls, carrier charges, AI-generated response errors, regulatory fines arising from user-configured messages, service interruptions, or indirect or consequential damages, and total cumulative liability is capped at the greater of (a) subscription fees you paid in the prior twelve (12) months or (b) CAD $10. Nothing here limits mandatory statutory rights. If anything in this summary conflicts with our <a class="inline-link" href="pingback_terms.html">Terms of Service</a> (governed by Ontario law), the Terms of Service control.
+            This summary aligns with Section 8 of our <a class="inline-link" href="pingback_terms.html">Terms of Service</a>. <strong>To the maximum extent permitted by applicable law, Ping Back is provided by Newgen Mobile &ldquo;as is&rdquo; and &ldquo;as available&rdquo; without warranties of any kind, Newgen Mobile is not liable for missed calls, carrier charges, AI-generated response errors, regulatory fines arising from user-configured messages, service interruptions, or indirect or consequential damages, and total cumulative liability is capped at the greater of (a) subscription fees you actually paid in the prior twelve (12) months or (b) CAD $10.</strong> Nothing here limits mandatory statutory rights. If anything in this summary conflicts with our <a class="inline-link" href="pingback_terms.html">Terms of Service</a> (governed by Ontario law), the Terms of Service control.
           </p>
         </section>
 
@@ -627,7 +629,7 @@
         <section id="changes" class="policy-card">
           <h2>8. Changes to This Policy</h2>
           <p>
-            Newgen Mobile may update this Privacy Policy from time to time to reflect app updates, new features, or legal requirements. Updates will be posted on this page with a revised &ldquo;Last Updated&rdquo; date. To the extent permitted by applicable law, continued use of Ping Back after changes take effect constitutes acceptance of the revised policy.
+            Newgen Mobile may update this Privacy Policy from time to time to reflect app updates, new features, or legal requirements. Updates will be posted on this page with a revised &ldquo;Last Updated&rdquo; date and version number, and material updates may also be highlighted inside the App. To the extent permitted by applicable law, continued use of Ping Back after changes take effect constitutes acceptance of the revised policy.
           </p>
         </section>
 
