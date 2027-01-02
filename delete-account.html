@@ -185,6 +185,65 @@
       flex: 1 1 180px;
     }
 
+    .btn-danger {
+      background: #dc2626;
+      color: #ffffff;
+      flex: 1 1 220px;
+    }
+
+    .btn-danger:disabled,
+    .btn-primary:disabled,
+    .btn-secondary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-link {
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 6px 8px;
+      text-decoration: underline;
+    }
+
+    .account-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      font-size: 0.92rem;
+    }
+
+    .account-pill strong {
+      color: var(--text);
+      word-break: break-all;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin: 4px 0 14px;
+      font-size: 0.9rem;
+      color: var(--muted);
+      cursor: pointer;
+      font-weight: 400;
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      width: auto;
+      margin: 3px 0 0;
+      padding: 0;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
     .status-box {
       display: none;
       margin-top: 14px;
@@ -196,8 +255,34 @@
       font-size: 0.9rem;
     }
 
+    .status-box.error {
+      background: rgba(220, 38, 38, 0.14);
+      border-color: rgba(248, 113, 113, 0.45);
+      color: #fee2e2;
+    }
+
+    .status-box.warning {
+      background: var(--warning-tint);
+      border-color: rgba(251, 191, 36, 0.35);
+      color: #fef3c7;
+    }
+
     .status-box.visible {
       display: block;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .fine-print {
+      margin-top: 10px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .fine-print a {
+      color: var(--primary);
     }
 
     footer {
@@ -238,10 +323,60 @@
       </ol>
     </section>
 
-    <section class="card">
-      <h2>Option 2: Request Deletion via Web / Email (No App Required)</h2>
+    <section class="card" id="instant-delete-card">
+      <h2>Option 2: Delete Instantly Online (Google Sign-In)</h2>
       <p>
-        If you uninstalled Ping Back or prefer to submit a manual request, complete the form below to generate a verified deletion request email, or email us directly at
+        Uninstalled Ping Back? Sign in with the same Google account you used for <strong>Cloud Backup</strong> to verify ownership and permanently delete your cloud data right now—no email wait required.
+      </p>
+
+      <div id="instant-signed-out">
+        <div class="btn-row">
+          <button type="button" id="google-signin-btn" class="btn-primary">
+            Sign in with Google to Delete
+          </button>
+        </div>
+        <p class="fine-print">
+          Protected by Google reCAPTCHA and Firebase App Check. See Google&rsquo;s
+          <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a> and
+          <a href="https://policies.google.com/terms" target="_blank" rel="noopener noreferrer">Terms of Service</a>.
+        </p>
+      </div>
+
+      <div id="instant-signed-in" class="hidden">
+        <div class="account-pill">
+          <span>Signed in as <strong id="signed-in-email"></strong></span>
+          <button type="button" id="google-signout-btn" class="btn-link">Sign out</button>
+        </div>
+
+        <label for="instant-scope">What would you like deleted?</label>
+        <select id="instant-scope">
+          <option value="full">
+            Delete my Firebase sign-in account and all Cloud Backup data
+          </option>
+          <option value="backup-only">
+            Delete my Cloud Backup data only (keep my sign-in account)
+          </option>
+        </select>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="instant-confirm-check" />
+          <span>I understand this permanently deletes my selected cloud data and cannot be undone.</span>
+        </label>
+
+        <div class="btn-row">
+          <button type="button" id="instant-delete-btn" class="btn-danger" disabled>
+            Delete Permanently
+          </button>
+        </div>
+      </div>
+
+      <div id="instant-status-box" class="status-box" role="status"></div>
+    </section>
+
+    <section class="card">
+      <h2>Option 3: Request Deletion via Email (Fallback)</h2>
+      <p>
+        If Google Sign-In popups are blocked or you prefer a manual request, complete the form below to generate a verified deletion request email, or email us directly at
         <strong id="support-email-display">newgenmobile@gmx.com</strong> from the Google account email you used to sign in to Cloud Backup.
       </p>
 
@@ -274,7 +409,7 @@
         ></textarea>
 
         <div class="btn-row">
-          <button type="submit" class="btn-primary">Submit Deletion Request via Email</button>
+          <button type="submit" class="btn-secondary">Submit Deletion Request via Email</button>
           <button type="button" id="copy-btn" class="btn-secondary">Copy Request Text</button>
         </div>
 
@@ -284,7 +419,7 @@
 
     <section class="card">
       <h2>What Data Is Deleted</h2>
-      <p>In-app deletions happen immediately. For email requests, once we verify ownership of your Google Sign-In email, we permanently delete the following within <strong>7 business days</strong> (and no later than <strong>30 days</strong>):</p>
+      <p>In-app and Google Sign-In web deletions happen immediately. For email requests, once we verify ownership of your Google Sign-In email, we permanently delete the following within <strong>7 business days</strong> (and no later than <strong>30 days</strong>):</p>
       <ul>
         <li><strong>Authentication Record:</strong> Your Firebase Authentication user profile (User ID, Google email address, and display name).</li>
         <li><strong>Cloud Firestore Backup (<code>users/{uid}/backups/latest</code>):</strong> Your saved business profile, custom greeting, approved services, FAQs, service area postal/ZIP codes, backed-up opt-out list, and scheduled appointments (past 30 days and upcoming).</li>
@@ -368,6 +503,219 @@
       }
       statusBox.classList.add("visible");
     });
+  </script>
+
+  <script type="module">
+    // -------------------------------------------------------------------------
+    // ONE-TIME FIREBASE WEB + APP CHECK SETUP
+    // 1. Firebase Console -> Project settings -> Your apps -> Add Web app (</>)
+    //    Paste your Web app's appId below (and verify apiKey matches).
+    // 2. Firebase Console -> Authentication -> Settings -> Authorized domains
+    //    Add: newgenmobile.site (and www.newgenmobile.site if used).
+    // 3. Google Cloud Console -> Security -> Fraud Defense / reCAPTCHA
+    //    (in project pingback-6b741) -> Create Key -> Website -> Domain:
+    //    newgenmobile.site (score-based, checkbox UNCHECKED).
+    //    Register that Site Key in Firebase Console -> App Check -> Apps ->
+    //    your Web app -> reCAPTCHA Enterprise (no Secret Key needed!).
+    //    Then paste the same Site Key below.
+    // -------------------------------------------------------------------------
+    const firebaseConfig = {
+      apiKey: "AIzaSyC3wsEdtITCHvQ9kpMHQ0fwyOB7ducrU2M",
+      authDomain: "pingback-6b741.firebaseapp.com",
+      projectId: "pingback-6b741",
+      storageBucket: "pingback-6b741.firebasestorage.app",
+      messagingSenderId: "1068640102082",
+      appId: "1:1068640102082:web:02ffea8a88c7468e0f3d5b"
+    };
+    const RECAPTCHA_SITE_KEY = "6LcqwVYuAAAAADmL_VcYARnPMSWMM62Byte2tL8y";
+
+    const signInBtn = document.getElementById("google-signin-btn");
+    const signOutBtn = document.getElementById("google-signout-btn");
+    const signedOutPanel = document.getElementById("instant-signed-out");
+    const signedInPanel = document.getElementById("instant-signed-in");
+    const signedInEmail = document.getElementById("signed-in-email");
+    const scopeSelect = document.getElementById("instant-scope");
+    const confirmCheck = document.getElementById("instant-confirm-check");
+    const deleteBtn = document.getElementById("instant-delete-btn");
+    const instantStatus = document.getElementById("instant-status-box");
+
+    function setInstantStatus(message, variant) {
+      instantStatus.textContent = message;
+      instantStatus.classList.remove("error", "warning");
+      if (variant) instantStatus.classList.add(variant);
+      instantStatus.classList.add("visible");
+    }
+
+    const isConfigured =
+      firebaseConfig.appId &&
+      !firebaseConfig.appId.includes("REPLACE_WITH_") &&
+      RECAPTCHA_SITE_KEY &&
+      !RECAPTCHA_SITE_KEY.includes("REPLACE_WITH_");
+
+    if (!isConfigured) {
+      signInBtn.disabled = true;
+      setInstantStatus(
+        "Instant web deletion is finishing setup. Please use Option 1 inside the app or Option 3 (email) below.",
+        "warning"
+      );
+    } else {
+      const [
+        { initializeApp },
+        { initializeAppCheck, ReCaptchaEnterpriseProvider },
+        {
+          getAuth,
+          GoogleAuthProvider,
+          onAuthStateChanged,
+          reauthenticateWithPopup,
+          signInWithPopup,
+          signOut,
+          deleteUser
+        },
+        { getFirestore, doc, deleteDoc }
+      ] = await Promise.all([
+        import("https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js"),
+        import("https://www.gstatic.com/firebasejs/13.5.1/firebase-app-check.js"),
+        import("https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js"),
+        import("https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js")
+      ]);
+
+      const app = initializeApp(firebaseConfig);
+      initializeAppCheck(app, {
+        provider: new ReCaptchaEnterpriseProvider(RECAPTCHA_SITE_KEY),
+        isTokenAutoRefreshEnabled: true
+      });
+
+      const auth = getAuth(app);
+      const db = getFirestore(app);
+      const googleProvider = new GoogleAuthProvider();
+      googleProvider.setCustomParameters({ prompt: "select_account" });
+
+      let currentUser = null;
+      let deletionBusy = false;
+
+      function syncAuthUi(user) {
+        currentUser = user;
+        if (user) {
+          signedInEmail.textContent = user.email || user.uid;
+          signedOutPanel.classList.add("hidden");
+          signedInPanel.classList.remove("hidden");
+          confirmCheck.checked = false;
+          deleteBtn.disabled = true;
+        } else {
+          signedInPanel.classList.add("hidden");
+          signedOutPanel.classList.remove("hidden");
+          confirmCheck.checked = false;
+          deleteBtn.disabled = true;
+        }
+      }
+
+      onAuthStateChanged(auth, (user) => {
+        if (!deletionBusy) syncAuthUi(user);
+      });
+
+      confirmCheck.addEventListener("change", () => {
+        deleteBtn.disabled = !confirmCheck.checked || deletionBusy;
+      });
+
+      signInBtn.addEventListener("click", async () => {
+        instantStatus.classList.remove("visible");
+        signInBtn.disabled = true;
+        try {
+          const result = await signInWithPopup(auth, googleProvider);
+          syncAuthUi(result.user);
+        } catch (err) {
+          if (err && err.code === "auth/popup-blocked") {
+            setInstantStatus(
+              "Your browser blocked the Google Sign-In popup. Allow popups for this site and try again, or use Option 3 below.",
+              "warning"
+            );
+          } else if (err && err.code === "auth/popup-closed-by-user") {
+            // User canceled; stay silent.
+          } else {
+            setInstantStatus(
+              "Could not sign in with Google (" + (err?.code || "unknown error") + "). Please try again or use Option 3 below.",
+              "error"
+            );
+          }
+        } finally {
+          signInBtn.disabled = false;
+        }
+      });
+
+      signOutBtn.addEventListener("click", async () => {
+        instantStatus.classList.remove("visible");
+        await signOut(auth).catch(() => {});
+        syncAuthUi(null);
+      });
+
+      deleteBtn.addEventListener("click", async () => {
+        if (!currentUser || !confirmCheck.checked || deletionBusy) return;
+        deletionBusy = true;
+        deleteBtn.disabled = true;
+        signOutBtn.disabled = true;
+        const originalLabel = deleteBtn.textContent;
+        deleteBtn.textContent = "Deleting…";
+
+        const scope = scopeSelect.value;
+        const uid = currentUser.uid;
+        const emailLabel = currentUser.email || uid;
+
+        try {
+          // Always delete Firestore backup BEFORE deleting the Auth user so
+          // firestore.rules (request.auth.uid == userId) still authorizes it.
+          const backupDocRef = doc(db, "users", uid, "backups", "latest");
+          await deleteDoc(backupDocRef);
+
+          if (scope === "full") {
+            try {
+              await deleteUser(currentUser);
+            } catch (authErr) {
+              if (authErr && authErr.code === "auth/requires-recent-login") {
+                await reauthenticateWithPopup(currentUser, googleProvider);
+                await deleteUser(currentUser);
+              } else {
+                throw authErr;
+              }
+            }
+            syncAuthUi(null);
+            setInstantStatus(
+              "Done. Your Ping Back Cloud Backup and Firebase sign-in account (" +
+                emailLabel +
+                ") have been permanently deleted. Remember to cancel any active Google Play subscription separately if you have one."
+            );
+          } else {
+            confirmCheck.checked = false;
+            setInstantStatus(
+              "Done. Your Cloud Backup data for " +
+                emailLabel +
+                " has been permanently deleted. Your sign-in account remains active."
+            );
+          }
+        } catch (err) {
+          const code = err?.code || "unknown error";
+          if (code === "permission-denied") {
+            setInstantStatus(
+              "Deletion was denied by server security or App Check verification (" +
+                code +
+                "). Please refresh the page and try again, or use Option 3 below.",
+              "error"
+            );
+          } else {
+            setInstantStatus(
+              "Could not complete deletion (" +
+                code +
+                "). Your account may still exist—please try again or use Option 3 (email) below.",
+              "error"
+            );
+          }
+        } finally {
+          deletionBusy = false;
+          deleteBtn.textContent = originalLabel;
+          signOutBtn.disabled = false;
+          deleteBtn.disabled = !confirmCheck.checked;
+        }
+      });
+    }
   </script>
 </body>
 </html>
